@@ -47,14 +47,21 @@ if($('#rate')){
  rate.onchange=()=>{if(rate.value)[inputs[2].value,inputs[3].value]=rate.value.split(',');calc()}
  inputs.forEach((x,i)=>x.oninput=()=>{if(i>1)rate.value='';calc()});calc()
 }
-for(const tab of document.querySelectorAll('[data-tab]'))tab.onclick=()=>{
- for(const btn of document.querySelectorAll('[data-tab]')){
-   btn.classList.toggle('on',btn===tab)
-   btn.setAttribute('aria-pressed',String(btn===tab))
+const family=$('#family')
+if(family){
+ const cards=[...document.querySelectorAll('.card[data-family]')],load=$('#load')
+ let visible=6
+ function refresh(){
+   let count=0
+   for(const card of cards){
+     const matches=!family.value||card.dataset.family.split('|').includes(family.value)
+     card.hidden=!matches||++count>visible
+   }
+   load.hidden=count<=visible
+   $('#lead-only').hidden=count!==0
  }
- let count=0
- for(const card of document.querySelectorAll('[data-family]')){
-   const matches=tab.dataset.tab==='0'||card.dataset.family.split(' ').includes(tab.textContent.trim())
-   card.hidden=!matches||count++>=6
- }
+ family.onchange=()=>{visible=6;refresh()}
+ load.onclick=()=>{visible+=6;refresh()}
+ addEventListener('pageshow',refresh)
+ refresh()
 }

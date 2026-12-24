@@ -61,3 +61,32 @@ article,.narrow{width:min(100%,740px);margin:56px auto 88px}.narrow{width:min(10
 .story th,.story td{font-size:13px;padding:9px 4px}
 }
 @media(min-width:601px){.story .opening-line figure{grid-column:2;grid-row:1}.story .opening-line .intro{grid-column:1;grid-row:1}}
+.regional{display:flex;gap:26px;color:var(--dim);font-size:15px}
+.regional a,.actions>*,nav a{display:inline-flex;align-items:center;justify-content:center;min-height:44px}
+.regional .on{color:var(--fg);font-weight:600;text-decoration:underline;text-underline-offset:9px}
+[hidden]{display:none!important}
+@media(max-width:760px){
+ .wrap{width:90%}
+ .top{padding:12px 0 0;row-gap:2px}
+ .actions{gap:2px;margin-right:-8px}
+ .actions>*{width:42px}
+ nav a{min-width:42px}
+ .filters select{font-size:16px;max-width:100%;min-height:44px}
+ .by{flex-wrap:wrap}.by button{min-height:44px;max-width:100%;overflow-wrap:anywhere}
+ .story .by{padding-bottom:6px}
+ .story h1{margin-bottom:8px}
+ .story>p{line-height:1.8}
+ .story .opening-line{margin-top:16px}
+ .story .opening-line figure{width:35%;margin:5px 0 6px 14px}
+ .story td,.story th{overflow-wrap:normal}
+ .row{grid-template-columns:minmax(0,1fr) 28%;gap:12px}
+ .row img{margin-top:3px}
+ .model strong{font-size:18px}
+ .model time{font-size:13px}
+ .meta{font-size:13px}
+ .ref a{min-width:0}
+ .title{margin:22px 0 14px}
+ .regional{gap:20px}
+ .heading{flex-wrap:wrap}
+ footer{flex-wrap:wrap}
+}
