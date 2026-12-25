@@ -1,0 +1,108 @@
+name: Codex calendar checks
+on:
+  schedule:
+    - cron: '7,22,37,52 * * * *'
+  push:
+    branches: [main]
+    paths: ['.github/workflows/codex-calendar.yml']
+  workflow_dispatch:
+permissions: {}
+concurrency:
+  group: codex-calendar-readonly
+  cancel-in-progress: false
+jobs:
+  validate:
+    if: github.event.repository.visibility == 'public' && github.event.repository.fork == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Verify the public calendar and its Codex discovery feed
+        shell: bash
+        run: |
+          python3 -I - <<'PY'
+          import datetime as dt
+          import hashlib, json, os, re, sys, urllib.request
+          import xml.etree.ElementTree as ET
+
+          # Retro AI Tracker, https://retroaitracker.com/codex-resets
+          # CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+          # Recent records filtered, deduplicated and hashed. No quoted material.
+          page = 'https://retroaitracker.com/codex-resets'
+          license_url = 'https://creativecommons.org/licenses/by/4.0/'
+          feed = 'https://retroaitracker.com/api/public/resets/codex'
+          site = 'https://juanmaoxiongmaoqaq.me/'
+          day = dt.timedelta(days=1)
+
+          class NoRedirect(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          def read(url):
+              req = urllib.request.Request(url, headers={'User-Agent':'CalendarSourceCheck/1.0'})
+              with urllib.request.build_opener(NoRedirect).open(req, timeout=12) as response:
+                  data = response.read(2000001)
+                  if response.status != 200 or len(data) > 2000000:
+                      raise ValueError()
+                  return data.decode('utf-8')
+
+          def utc(value):
+              if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z', value):
+                  raise ValueError()
+              return dt.datetime.fromisoformat(value[:-1] + '+00:00')
+
+          def digest(data, now):
+              if data['provider'] != 'codex' or data['page'] != page or data['license']['name'] != 'CC BY 4.0' or data['license']['url'] != license_url:
+                  raise ValueError()
+              stamp = utc(data['generatedAt'])
+              if stamp > now + dt.timedelta(minutes=5) or now - stamp > day:
+                  raise ValueError()
+              items = data['entries']
+              if not 0 < len(items) <= 5000 or data['counts']['entries'] != len(items):
+                  raise ValueError()
+              seen = {}
+              for e in items:
+                  at = e['at']
+                  partial = e.get('dayOnly') is True
+                  start = utc(at + 'T00:00:00Z' if partial else at)
+                  if start > min(now, stamp):
+                      raise ValueError()
+                  if start + (day if partial else dt.timedelta()) < now - 7 * day:
+                      continue
+                  match = re.fullmatch(r'https://x\.com/thsottiaux/status/([0-9]{16,22})', e['source'])
+                  if not match or e['label'] not in {'Completed','Reset report','Announced','Banked reset','Update','Limit update'}:
+                      raise ValueError()
+                  item = (at, e['label'])
+                  if seen.setdefault(match[1], item) != item:
+                      raise ValueError()
+              # Post time is never used as the effective time of a reset.
+              return hashlib.sha256(json.dumps(sorted(seen.items())).encode()).hexdigest()
+
+          def calendar(js):
+              events = json.loads(js.split('const events = ', 1)[1].strip().rstrip(';'))
+              if not events or len({e['id'] for e in events}) != len(events):
+                  raise ValueError()
+              for e in events:
+                  if e.get('confirmed') is not True or e.get('personal') or e.get('estimate') or e['kind'] not in {'reset','gift','change','expiry'} or not e['refs']:
+                      raise ValueError()
+                  if e['kind'] == 'expiry' and not any(g['id']==e.get('related') and g['kind']=='gift' and g['key']==e['key'] for g in events):
+                      raise ValueError()
+                  dt.date.fromisoformat(e['day'])
+
+          stage = 'feed'
+          try:
+              data = json.loads(read(feed))
+              fingerprint = digest(data, dt.datetime.now(dt.timezone.utc))
+              print('Codex feed SHA256 ' + fingerprint)
+              print('Retro AI Tracker ' + page + ' | ' + license_url + ' | filtered, deduplicated, hashed')
+              stage = 'public calendar'
+              calendar(read(site + 'limits/events.js'))
+              if os.getenv('GITHUB_EVENT_NAME') != 'schedule':
+                  stage = 'published site'
+                  if '/limits/' not in read(site) or '/limits/events.js' not in read(site + 'limits/'):
+                      raise ValueError()
+                  if page not in read(site + 'limits/limits.js') or not ET.fromstring(read(site + 'rss.xml')).findall('channel/item'):
+                      raise ValueError()
+              print('Calendar check passed')
+          except Exception as exc:
+              sys.exit('Check failed: ' + stage + ' (' + type(exc).__name__ + ')')
+          PY
