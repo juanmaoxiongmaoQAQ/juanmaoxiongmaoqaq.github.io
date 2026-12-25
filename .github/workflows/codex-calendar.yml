@@ -1,7 +1,7 @@
 name: Codex calendar checks
 on:
   schedule:
-    - cron: '7,22,37,52 * * * *'
+    - cron: '3,18,33,48 * * * *'
   push:
     branches: [main]
     paths: ['.github/workflows/codex-calendar.yml']
@@ -37,13 +37,13 @@ jobs:
               def redirect_request(self, *args):
                   return None
 
-          def read(url):
+          def read(url, binary=False):
               req = urllib.request.Request(url, headers={'User-Agent':'CalendarSourceCheck/1.0'})
               with urllib.request.build_opener(NoRedirect).open(req, timeout=12) as response:
                   data = response.read(2000001)
                   if response.status != 200 or len(data) > 2000000:
                       raise ValueError()
-                  return data.decode('utf-8')
+                  return data if binary else data.decode('utf-8')
 
           def utc(value):
               if not re.fullmatch(r'\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,6})?Z', value):
@@ -98,10 +98,27 @@ jobs:
               calendar(read(site + 'limits/events.js'))
               if os.getenv('GITHUB_EVENT_NAME') != 'schedule':
                   stage = 'published site'
-                  if '/limits/' not in read(site) or '/limits/events.js' not in read(site + 'limits/'):
+                  home = read(site)
+                  if '/limits/' not in home or '/briefs/' not in home or '/limits/events.js' not in read(site + 'limits/'):
                       raise ValueError()
-                  if page not in read(site + 'limits/limits.js') or not ET.fromstring(read(site + 'rss.xml')).findall('channel/item'):
+                  if page not in read(site + 'limits/limits.js'):
                       raise ValueError()
+                  stage = 'search and morning'
+                  if 'normalizeSearch' not in read(site + 'blog.js') or '/news/' not in read(site + 'morning/'):
+                      raise ValueError()
+                  stage = 'RSS and latest article'
+                  latest = ET.fromstring(read(site + 'rss.xml')).findtext('channel/item/link') or ''
+                  match = re.fullmatch(re.escape(site) + r'news/([a-z0-9-]+)/', latest)
+                  if not match:
+                      raise ValueError()
+                  path = 'visuals/' + match.group(1) + '.webp'
+                  if '/' + path not in read(latest):
+                      raise ValueError()
+                  stage = 'article artwork'
+                  image = read(site + path, binary=True)
+                  if image[:4] != b'RIFF' or image[8:12] != b'WEBP' or int.from_bytes(image[4:8], 'little') + 8 != len(image):
+                      raise ValueError()
+                  print('HTTPS home, calendar, search, morning, RSS, article and artwork passed')
               print('Calendar check passed')
           except Exception as exc:
               sys.exit('Check failed: ' + stage + ' (' + type(exc).__name__ + ')')
