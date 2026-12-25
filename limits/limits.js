@@ -99,6 +99,16 @@ function ruleRow(k,force=false){
  extra.append(el('p','',p.rule))
  for(const ref of p.refs)refs.append(source(ref))
  extra.append(refs)
+ if(k==='codex'){
+  const credit=el('p','reset-source')
+  const link=(text,url)=>{
+   const a=el('a','',text)
+   a.href=url;a.rel='noreferrer';a.target='_blank'
+   return a
+  }
+  credit.append('重置线索来自 ',link('Retro AI Tracker','https://retroaitracker.com/codex-resets'),'（',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'），经筛选并换算为北京时间。')
+  extra.append(credit)
+ }
  d.append(s,extra)
  d.open=force||k===tool
  return d

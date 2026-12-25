@@ -236,3 +236,4 @@ dialog .story>p{font-size:1rem}
  #add{min-width:30px}
  .rule .cycle{font-size:.813rem}
 }
+.story p.reset-source{font-size:.875rem;line-height:1.6;color:var(--dim);margin:.5rem 0 0}.reset-source a{color:inherit;text-decoration:underline;text-underline-offset:3px}
