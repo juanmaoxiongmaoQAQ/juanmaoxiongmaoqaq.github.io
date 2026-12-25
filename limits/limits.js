@@ -263,7 +263,9 @@ calendar.addEventListener('touchend',e=>{
 function rows(){
  const cards=linkedCard?[...mine,linkedCard]:mine
  const locals=cards.map(c=>({...c,personal:true,temporary:c===linkedCard,kind:'expiry',title:'我的重置卡到期',refs:[],id:cardID(c)}))
- return confirmedEvents(events,now()).concat(locals).sort((a,b)=>(a.day+(a.time||'23:59')).localeCompare(b.day+(b.time||'23:59')))
+ const instant=now(),live=confirmedEvents(events,instant)
+ const history=typeof resetHistory!=='undefined'&&typeof archivedResets==='function'?archivedResets(resetHistory,live,instant):[]
+ return live.concat(history,locals).sort((a,b)=>(a.day+(a.time||'23:59')).localeCompare(b.day+(b.time||'23:59')))
 }
 function match(e){return (!tool||e.key===tool)&&(!kind||e.kind===kind)}
 function change(opts){
@@ -311,6 +313,7 @@ const shortLabels={
 }
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
 function shortLabel(e){
+ if(e.archiveSource)return '重置存档 · 按发帖日收录'
  if(e.personal)return '我的重置卡到期'
  return shortLabels[e.id]||({reset:'额度已重置',gift:'获赠重置卡',change:'额度调整',expiry:'重置卡到期'})[e.kind]
 }
@@ -338,11 +341,16 @@ function dayEntry(group,all){
  const name=brand(e.key)
  if(e.personal)copy.append(name)
  else{
-  const ref=source(e.refs[0])
-  ref.title=links[e.refs[0]][0]
+  const ref=e.archiveSource?el('a'):source(e.refs[0])
+  if(e.archiveSource){
+   ref.href=e.archiveSource
+   ref.target='_blank'
+   ref.rel='noreferrer'
+   ref.title='Retro AI Tracker'
+  }else ref.title=links[e.refs[0]][0]
   ref.className='origin'
   ref.replaceChildren(name,icon('external'))
-  ref.setAttribute('aria-label',products[e.key].name+'，查看来源')
+  ref.setAttribute('aria-label',products[e.key].name+'，查看来源'+(e.archiveSource?' Retro AI Tracker':''))
   copy.append(ref)
  }
  row.append(copy)
@@ -367,6 +375,7 @@ function dayEntry(group,all){
    line.append(el('span','end-date',text))
    lineGroup.append(line)
   }
+  if(item.archiveSource)row.append(el('div','moment-end','来源 · Retro AI Tracker'))
   if(item.personal)row.append(privateDetail(item))
  }
  return row
@@ -392,6 +401,7 @@ function moveMonth(n){
  if(goodMonth(v))change({cursor:v})
 }
 function state(e,short=false){
+ if(e.archiveSource)return short?'存档':'重置存档'
  if(e.personal)return short?'到期':'我的卡到期'
  if(e.id==='claude-half')return short?'减半':'用量减半'
  return (short?{reset:'重置',gift:'赠卡',expiry:'到期',change:'调整'}:{reset:'已重置',gift:'获赠重置卡',expiry:'重置卡到期',change:'额度调整'})[e.kind]
