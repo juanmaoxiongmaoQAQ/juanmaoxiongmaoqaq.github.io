@@ -267,7 +267,7 @@ function rows(){
  const plans=typeof scheduledResets!=='undefined'&&typeof planRows==='function'?planRows(scheduledResets,live,instant):[]
  return live.concat(plans,history,locals).sort((a,b)=>(a.day+(a.time||'23:59')).localeCompare(b.day+(b.time||'23:59')))
 }
-function match(e){return (!tool||e.key===tool)&&(!kind||e.kind===kind)}
+function match(e){return (!tool||e.key===tool)&&(!kind||(!e.archiveSource&&e.kind===kind))}
 function change(opts){
  if(modal.open)modal.close()
  if('tool'in opts)tool=opts.tool
@@ -316,7 +316,7 @@ const shortLabels={
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
 function shortLabel(e){
  if(e.kind==='plan')return e.endDay?'预计重置 · '+md(e.startDay)+' 至 '+md(e.endDay)+' 之间一次':'预计重置'
- if(e.archiveSource)return '已重置 · 按发帖日收录'
+ if(e.archiveSource)return '重置报道 · 按发帖日收录'
  if(e.personal)return '我的重置卡到期'
  return shortLabels[e.id]||({reset:'额度已重置',gift:'获赠重置卡',expiry:'重置卡到期'})[e.kind]
 }
@@ -344,13 +344,13 @@ function dayEntry(group,all){
  const name=brand(e.key)
  if(e.personal)copy.append(name)
  else{
-  const ref=e.archiveSource?el('a'):source(e.refs[0])
+  const ref=e.archiveSource?el('a'):source(e.id==='codex-business'?'codex':e.refs[0])
   if(e.archiveSource){
    ref.href=e.archiveSource
    ref.target='_blank'
    ref.rel='noreferrer'
    ref.title='Retro AI Tracker'
-  }else ref.title=links[e.refs[0]][0]
+  }else ref.title=links[e.id==='codex-business'?'codex':e.refs[0]][0]
   ref.className='origin'
   ref.replaceChildren(name,icon('external'))
   ref.setAttribute('aria-label',products[e.key].name+'，查看来源'+(e.archiveSource?' Retro AI Tracker':''))
@@ -404,6 +404,7 @@ function moveMonth(n){
  if(goodMonth(v))change({cursor:v})
 }
 function state(e,short=false){
+ if(e.archiveSource)return short?'报道':'重置报道'
  return short?{reset:'重置',plan:'预计',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
 }
 function marker(group){
@@ -421,7 +422,8 @@ function marker(group){
  for(const e of group){
   const line=el('span','event-line'+(e.kind==='plan'?' scheduled':''))
   if(e.kind==='plan'&&e.endDay)line.title=shortLabel(e)
-  const glyph=icon(e.kind)
+  const glyph=icon(e.archiveSource?'external':e.kind)
+  if(e.archiveSource){line.classList.add('reported');line.title='第三方记录，按发帖日收录'}
   glyph.classList.add('sign')
   const compact=state(e)
   line.append(glyph,el('span','long',state(e)),el('span','compact',compact),el('span','short',state(e,true)))

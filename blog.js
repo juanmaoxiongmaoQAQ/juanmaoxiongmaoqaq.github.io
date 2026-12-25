@@ -83,16 +83,21 @@ if(save){
  save.onclick=()=>{saved=saved.includes(id)?saved.filter(i=>i!==id):[id,...saved];label();if(!put('bookmarks',saved))save.textContent='仅本次有效'}
  $('#copy').onclick=async e=>{const b=e.currentTarget;try{await navigator.clipboard.writeText(location.href);b.textContent='已复制'}catch{b.textContent=location.href}}
 }
+function normalizeSearch(value){
+ return value.normalize('NFKC').toLowerCase().replace(/[\s‐‑–—-]+/gu,'')
+}
 if($('#pool')){
  const pool=$('#pool'),rows=[...pool.children],more=$('#more'),sel=$('.filters select'),search=$('#search')
+ const fields=search?rows.map(r=>JSON.parse(r.dataset.search).map(normalizeSearch)):[]
  let limit=view.limit||+pool.dataset.count
  if(sel&&view.model)sel.value=view.model
  if(search&&view.query)search.value=view.query
  function render(){
  Object.assign(view,{limit,model:sel?.value,query:search?.value})
+ const query=normalizeSearch(search?.value||'')
  let count=0
- for(const r of rows){
- const show=(!$('#saved')||saved.includes(r.dataset.id))&&(!sel||!sel.value||r.dataset.model.split('|').includes(sel.value))&&(!search||(r.textContent+r.dataset.names).toLowerCase().includes(search.value.trim().toLowerCase()))
+ for(const [i,r] of rows.entries()){
+ const show=(!$('#saved')||saved.includes(r.dataset.id))&&(!sel||!sel.value||r.dataset.model.split('|').includes(sel.value))&&(!query||fields[i].some(v=>v.includes(query)))
  r.hidden=!show||++count>limit
  }
  $('#empty').hidden=count>0;more.hidden=count<=limit

@@ -241,3 +241,5 @@ dialog .story>p{font-size:1rem}
  .rule .cycle{font-size:.813rem}
 }
 .story p.reset-source{font-size:.875rem;line-height:1.6;color:var(--dim);margin:.5rem 0 0}.reset-source a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+
+.event .event-line.reported,.event-line.reported .sign{color:var(--dim);font-weight:400}
