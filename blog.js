@@ -2,7 +2,7 @@ const $=s=>document.querySelector(s)
 const get=k=>{try{const a=JSON.parse(localStorage.getItem(k));return Array.isArray(a)?a:[]}catch{return []}}
 const put=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}
 const here=location.pathname
-const channels={home:'首页',briefs:'快讯',morning:'早报',analysis:'深度解读',weekly:'周刊',models:'模型库',releases:'模型发布',guides:'使用指南',compare:'模型对比',topics:'专题',archive:'文章归档',calendar:'报道日历',tools:'费用估算',about:'关于本站',search:'搜索结果',saved:'我的收藏'}
+const channels={home:'首页',briefs:'快讯',morning:'早报',analysis:'技术解读',weekly:'周刊',models:'模型库',releases:'模型发布',guides:'使用指南',compare:'模型对比',topics:'专题',archive:'文章归档',limits:'重置日历',calendar:'按日期查找',tools:'费用估算',about:'关于本站',search:'搜索结果',saved:'我的收藏'}
 if(here==='/'&&location.hash){
  const key=location.hash.slice(1).replace(/^\//,'').replace(/\/$/,'')
  if(key==='home')history.replaceState(history.state,'','/')
@@ -16,7 +16,7 @@ const view=history.state?.reading||{}
 const remember=()=>{try{history.replaceState({...history.state,reading:{...view,y:scrollY}},'')}catch{}}
 const modelRoute=p=>/^\/models\/(?!global\/|china\/)[a-z0-9-]+\/$/.test(p)
 const library=p=>/^\/models\/(?:global\/|china\/)?$/.test(p)
-const area=p=>p.match(/^\/(?:models\/|archive\/)?(global|china)\/$/)?.[1]||''
+const area=p=>p.match(/^\/(?:models\/|archive\/|calendar\/)?(global|china)\/$/)?.[1]||''
 const newsRoute=p=>/^\/news\/[a-z0-9-]+\/$/.test(p)
 const follow=e=>e.button===0&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey
 const sourceTab=p=>{
@@ -41,7 +41,7 @@ if(!view.via&&incoming&&incoming.to===here&&Date.now()-incoming.at<60000&&
 const via=view.via
 if(via){
  const src=view.section||sourceTab(via)
- const tab=({releases:'briefs',compare:'analysis',guides:'analysis'})[src]||src
+ const tab=({briefs:'home',releases:'home',compare:'analysis',guides:'analysis'})[src]||src
  const label=newsRoute(via)?'上一篇':modelRoute(via)?'模型动态':channels[src]
  for(const back of document.querySelectorAll('[data-return]')){
   back.href=via
@@ -49,17 +49,15 @@ if(via){
   back.addEventListener('click',e=>{if(follow(e)){e.preventDefault();history.back()}})
  }
  const selected=src&&($('.masthead [data-tab="'+tab+'"]')||$('.quick-actions a[href="/'+tab+'/"]'))
+ if(src&&!selected)$('.masthead [aria-current]')?.removeAttribute('aria-current')
  if(selected){
   $('.masthead [aria-current]')?.removeAttribute('aria-current')
-  $('.nav-menu .chosen')?.classList.remove('chosen')
   selected.setAttribute('aria-current','location')
-  $('.nav-more').toggleAttribute('data-current',!!selected.closest('.nav-more'))
-  $('.nav-menu [data-tab="'+src+'"]')?.classList.add('chosen')
  }
  if(view.region){
   const foot=$('footer a[href="/archive/"]')
   if(foot)foot.href='/archive/'+view.region+'/'
-  for(const key of ['home','models','archive'])$('.masthead [data-tab="'+key+'"]').href='/'+(key==='home'?'':key+'/')+view.region+'/'
+  for(const key of ['home','models'])$('.masthead [data-tab="'+key+'"]').href='/'+(key==='home'?'':key+'/')+view.region+'/'
  }
 }
 document.addEventListener('click',e=>{
@@ -144,7 +142,7 @@ if(family){
  refresh()
 }
 
-for(const menu of document.querySelectorAll('.nav-more,.issue-picker')){
+for(const menu of document.querySelectorAll('.issue-picker')){
  const outside=e=>{if(menu.open&&!menu.contains(e.target))menu.open=false}
  document.addEventListener('click',outside)
  document.addEventListener('focusin',outside)
@@ -163,6 +161,6 @@ addEventListener('pageshow',e=>{
   save.textContent=checked?'已收藏':'收藏'
   save.setAttribute('aria-pressed',checked)
  }
- try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}
+ try{document.documentElement.classList.toggle('dark',(localStorage.theme||(localStorage.getItem('panda-style')==='night'?'dark':'light'))==='dark')}catch{}
  if(!e.persisted&&view.y>0)requestAnimationFrame(()=>scrollTo(0,view.y))
 })

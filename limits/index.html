@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>重置日历 · 卷毛熊猫</title>
+ <meta name="description" content="查看编程工具的额度重置、赠卡和到期时间，按北京时间显示。"><link rel="canonical" href="https://juanmaoxiongmaoqaq.me/limits/">
+ <meta property="og:title" content="重置日历 · 卷毛熊猫"><meta property="og:description" content="查看编程工具的额度重置、赠卡和到期时间，按北京时间显示。"><meta property="og:url" content="https://juanmaoxiongmaoqaq.me/limits/">
+ <link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/panda.svg"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/news.css">
+
+ <script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script><meta name="referrer" content="no-referrer"><link rel="stylesheet" href="/limits/limits.css"><script defer src="/limits/events.js"></script><script defer src="/limits/confirmed.js"></script><script defer src="/limits/clock.js"></script><script defer src="/limits/limits.js"></script><link rel="stylesheet" href="/journal-nav.css"></head>
+ <body class="limits-view"><header class="masthead"><div class="sitebar">
+ <a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle cx="28" cy="8" r="6.5"/><ellipse cx="18" cy="19" rx="16" ry="15"/><path fill="var(--bg)" d="M18 6C3 6 -4 31 18 31S33 6 18 6"/><ellipse cx="11" cy="19" rx="3.8" ry="5.5" transform="rotate(35 11 19)"/><ellipse cx="25" cy="19" rx="3.8" ry="5.5" transform="rotate(-35 25 19)"/><path d="M15 24q3-2 6 0-3 6-6 0"/></svg>
+卷毛熊猫</a>
+ <nav aria-label="主导航" class="main-nav"><a data-tab="home" href="/">首页</a><a data-tab="morning" href="/morning/">早报</a><a data-tab="weekly" href="/weekly/">周刊</a><a data-tab="analysis" href="/analysis/">解读</a><a data-tab="models" href="/models/">模型库</a><a data-tab="limits" href="/limits/" aria-current="page">重置日历</a></nav>
+ <div class="quick-actions">
+ <a href="/search/" aria-label="搜索文章" title="搜索文章"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5 5"/></svg></a>
+ <a href="/saved/" aria-label="我的收藏" title="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5z"/></svg></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+ </div></div></header>
+ <main class="wrap">
+ <div class="sr" id="result" role="status" aria-live="polite"></div>
+ <div class="toolbar">
+  <h1><span class="sr">重置日历 </span><button id="when" aria-haspopup="dialog" title="跳转到月份"></button></h1>
+  <div class="controls">
+   <button id="search" aria-haspopup="dialog" title="选择编程工具"></button>
+   <button id="kind" aria-haspopup="dialog" title="选择事件类型"></button>
+   <button id="add" aria-label="记下到期日" title="记下到期日" aria-haspopup="dialog"></button>
+  </div>
+  <div class="stepper">
+   <button id="prev" aria-label="上个月"></button>
+   <button id="today">今天</button>
+   <button id="next" aria-label="下个月"></button>
+  </div>
+ </div>
+ <div id="calendar" aria-labelledby="when">
+  <div id="weekday" aria-hidden="true"></div>
+  <div id="monthgrid" role="group" aria-label="按日期查看"></div>
+ </div>
+ <div class="caption">
+  <span id="edition"></span>
+  <button id="rules" aria-haspopup="dialog">刷新规则</button>
+ </div>
+</main>
+<dialog id="modal" aria-labelledby="heading">
+ <div class="dialog-head"><h2 id="heading" tabindex="-1" autofocus></h2><button id="close" aria-label="关闭"></button></div>
+ <div id="content"></div><div id="actions"></div>
+</dialog>
+<noscript>请启用 JavaScript 查看额度记录。</noscript>
+<footer class="wrap"><span>© 2026 卷毛熊猫</span><a href="/topics/">专题</a><a href="/archive/">文章归档</a><a href="/tools/">费用估算</a><a href="/about/">关于本站</a><a href="/rss.xml">RSS</a></footer></body></html>
