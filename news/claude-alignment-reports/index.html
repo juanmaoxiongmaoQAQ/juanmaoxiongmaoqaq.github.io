@@ -3,12 +3,17 @@
  <meta property="og:title" content="Claude 会不会虚报进度？Anthropic 用内部任务回放查错 · 卷毛熊猫"><meta property="og:description" content="Anthropic 评估 Claude 时，既检查它做了什么，也核对它如何向用户描述进度。"><meta property="og:image" content="https://juanmaoxiongmaoqaq.me/visuals/claude-alignment-reports.webp"><meta property="og:url" content="https://juanmaoxiongmaoqaq.me/news/claude-alignment-reports/">
  <link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/panda.svg"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/news.css">
  <script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"Claude 会不会虚报进度？Anthropic 用内部任务回放查错","datePublished":"2026-12-21","description":"Anthropic 评估 Claude 时，既检查它做了什么，也核对它如何向用户描述进度。","author":{"@type":"Organization","name":"卷毛熊猫"},"image":"https://juanmaoxiongmaoqaq.me/visuals/claude-alignment-reports.webp"}</script>
- <script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script><script defer src="/blog.js"></script></head>
- <body><header><div class="wrap top"><a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle cx="28" cy="8" r="6.5"/><ellipse cx="18" cy="19" rx="16" ry="15"/><path fill="var(--bg)" d="M18 6C3 6 -4 31 18 31S33 6 18 6"/><ellipse cx="11" cy="19" rx="3.8" ry="5.5" transform="rotate(35 11 19)"/><ellipse cx="25" cy="19" rx="3.8" ry="5.5" transform="rotate(-35 25 19)"/><path d="M15 24q3-2 6 0-3 6-6 0"/></svg>
-卷毛熊猫</a><nav><a href="/morning/" >早报</a><a href="/models/" >模型库</a><a href="/analysis/" >深度</a><a href="/weekly/" >周刊</a></nav><div class="actions">
- <a href="/search/" aria-label="搜索文章"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5 5"/></svg></a>
- <a href="/saved/" aria-label="收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5z"/></svg></a>
- <button id="theme" aria-label="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg></button></div></div></header>
+ <script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script><script defer src="/blog.js"></script><link rel="stylesheet" href="/journal-nav.css"></head>
+ <body><header class="masthead"><div class="sitebar">
+ <a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle cx="28" cy="8" r="6.5"/><ellipse cx="18" cy="19" rx="16" ry="15"/><path fill="var(--bg)" d="M18 6C3 6 -4 31 18 31S33 6 18 6"/><ellipse cx="11" cy="19" rx="3.8" ry="5.5" transform="rotate(35 11 19)"/><ellipse cx="25" cy="19" rx="3.8" ry="5.5" transform="rotate(-35 25 19)"/><path d="M15 24q3-2 6 0-3 6-6 0"/></svg>
+卷毛熊猫</a>
+ <nav aria-label="主导航" class="main-nav"><a href="/">首页</a><a href="/briefs/">快讯</a><a href="/morning/">早报</a><a href="/analysis/" aria-current="location">深度</a><a href="/weekly/">周刊</a><a href="/models/">模型库</a>
+ <details class="nav-more"><summary>更多</summary><div class="nav-menu"><div><a href="/releases/">模型发布</a><a href="/compare/">模型对比</a><a href="/guides/">使用指南</a><a href="/topics/">专题</a></div><div><a href="/archive/">文章归档</a><a href="/calendar/">更新日历</a><a href="/tools/">工具</a><a href="/about/">关于本站</a></div></div></details></nav>
+ <div class="quick-actions">
+ <a href="/search/" aria-label="搜索文章" title="搜索文章"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5 5"/></svg></a>
+ <a href="/saved/" aria-label="我的收藏" title="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5z"/></svg></a>
+ <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
+ </div></div></header>
  <main class="wrap"><article class="story"><div class="crumb"><a href="/analysis/">深度解读</a>　/　<a href="/models/claude/">Claude</a></div><h1>Claude 会不会虚报进度？Anthropic 用内部任务回放查错</h1>
  <div class="by"><time>2026.12.21</time> · 约 1 分钟<span></span><button id="save" data-id="claude-alignment-reports">收藏</button><button id="copy">复制链接</button></div>
  <div class="opening-line"><figure><a href="/visuals/claude-alignment-reports.webp" target="_blank" rel="noreferrer"><img alt="重叠网格中的红色空格" src="/visuals/claude-alignment-reports.webp" fetchpriority="high"></a></figure><p class="intro">Anthropic 评估 Claude 时，既检查它做了什么，也核对它如何向用户描述进度。</p></div>

@@ -65,3 +65,17 @@ if(family){
  addEventListener('pageshow',refresh)
  refresh()
 }
+
+const moreNav=document.querySelector('.nav-more')
+if(moreNav){
+ const closeIfOutside=ev=>{if(moreNav.open&&!moreNav.contains(ev.target))moreNav.open=false}
+ document.addEventListener('click',closeIfOutside)
+ document.addEventListener('focusin',closeIfOutside)
+ document.addEventListener('keydown',ev=>{
+  if(ev.key==='Escape'&&moreNav.open){
+   moreNav.open=false
+   moreNav.querySelector('summary').focus()
+  }
+ })
+ window.addEventListener('pageshow',()=>{moreNav.open=false})
+}
