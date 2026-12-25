@@ -2,6 +2,7 @@ const $=s=>document.querySelector(s)
 const el=(tag,cls='',txt='')=>{const n=document.createElement(tag);n.className=cls;n.textContent=txt;return n}
 const btn=(str,action,cls='')=>{const b=el('button',cls,str);b.type='button';b.onclick=action;return b}
 const paths={
+ plan:'M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM12 6v6l4 2',
  calendar:'M4 5h16a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1ZM7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5',
  lock:'M7 10V7a5 5 0 0 1 10 0v3M6 10h12a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-7a2 2 0 0 1 2-2Zm6 4v3',
  gift:'M4 5h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Zm10 0v2m0 4v2m0 4v2M7 12h4M9 10v4',
@@ -263,7 +264,8 @@ function rows(){
  const locals=cards.map(c=>({...c,personal:true,temporary:c===linkedCard,kind:'expiry',title:'我的重置卡到期',refs:[],id:cardID(c)}))
  const instant=now(),live=confirmedEvents(events,instant)
  const history=typeof resetHistory!=='undefined'&&typeof archivedResets==='function'?archivedResets(resetHistory,live,instant):[]
- return live.concat(history,locals).sort((a,b)=>(a.day+(a.time||'23:59')).localeCompare(b.day+(b.time||'23:59')))
+ const plans=typeof scheduledResets!=='undefined'&&typeof planRows==='function'?planRows(scheduledResets,live,instant):[]
+ return live.concat(plans,history,locals).sort((a,b)=>(a.day+(a.time||'23:59')).localeCompare(b.day+(b.time||'23:59')))
 }
 function match(e){return (!tool||e.key===tool)&&(!kind||e.kind===kind)}
 function change(opts){
@@ -288,7 +290,10 @@ function rulesDialog(){
 function filters(){
  openModal('事件类型','bykind')
  for(const k of ['',...visibleTypes]){
-  const b=btn(k?types[k]:'全部类型',()=>change({kind:k}),'filterline')
+  const b=btn(k?types[k]:'全部类型',()=>{
+   const next=k==='plan'&&rows().find(e=>e.kind==='plan'&&(!tool||tool===e.key))
+   change(next?{kind:k,cursor:month(next.day)}:{kind:k})
+  },'filterline')
   if(k===kind)b.append(icon('tick'))
   content.append(b)
  }
@@ -310,6 +315,7 @@ const shortLabels={
 }
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
 function shortLabel(e){
+ if(e.kind==='plan')return e.endDay?'预计重置 · '+md(e.startDay)+' 至 '+md(e.endDay)+' 之间一次':'预计重置'
  if(e.archiveSource)return '已重置 · 按发帖日收录'
  if(e.personal)return '我的重置卡到期'
  return shortLabels[e.id]||({reset:'额度已重置',gift:'获赠重置卡',expiry:'重置卡到期'})[e.kind]
@@ -398,7 +404,7 @@ function moveMonth(n){
  if(goodMonth(v))change({cursor:v})
 }
 function state(e,short=false){
- return short?{reset:'重置',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
+ return short?{reset:'重置',plan:'预计',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
 }
 function marker(group){
  const lead=group[0],mark=el('span','event '+tones[lead.key])
@@ -413,7 +419,8 @@ function marker(group){
  const anchor=group.find(e=>e.kind==='expiry')||lead
  mark.append(name)
  for(const e of group){
-  const line=el('span','event-line')
+  const line=el('span','event-line'+(e.kind==='plan'?' scheduled':''))
+  if(e.kind==='plan'&&e.endDay)line.title=shortLabel(e)
   const glyph=icon(e.kind)
   glyph.classList.add('sign')
   const compact=state(e)
@@ -468,8 +475,9 @@ function drawMonth(all){
  }
 }
 function render(){
- $('#edition').textContent='北京时间 · 更新至 '+stamp(snapshot)
  const all=rows().filter(match)
+ const empty=kind==='plan'&&!all.some(e=>month(e.day)===cursor)
+ $('#edition').textContent=empty?'本月暂无明确的重置安排 · 北京时间':'北京时间 · 更新至 '+stamp(snapshot)
  $('#when').replaceChildren(el('span','year',cursor.slice(0,4)+'年'),el('span','month',mm(cursor)),icon('down'))
  $('#prev').disabled=!goodMonth(adjacent(cursor,-1))
  $('#next').disabled=!goodMonth(adjacent(cursor,1))
@@ -479,7 +487,7 @@ function render(){
  $('#kind').setAttribute('aria-label','事件类型，'+(kind?types[kind]:'全部类型'))
  $('#search').classList.toggle('active',!!tool)
  $('#kind').classList.toggle('active',!!kind)
- $('#result').textContent=namedMonth(cursor)+'，共 '+all.filter(e=>month(e.day)===cursor).length+' 条记录'
+ $('#result').textContent=namedMonth(cursor)+'，共 '+new Set(all.filter(e=>month(e.day)===cursor).map(e=>e.id)).size+' 条记录'
  drawMonth(all)
 }
 $('#add').append(icon('plus'))
@@ -521,6 +529,7 @@ function updateClock(){
  if(rollover&&!period&&cursor===month(before.slice(0,10)))cursor=month(today())
  if(rollover||events.some(e=>e.confirmed===true&&e.day+'T'+(e.time||'00:00')>before&&e.day+'T'+(e.time||'00:00')<=minute))render()
 }
+modal.addEventListener('close',updateClock)
 window.addEventListener('pageshow',updateClock)
 setInterval(updateClock,15000)
 enter()

@@ -1,7 +1,7 @@
-const visibleTypes = ['reset','gift','expiry']
+const visibleTypes = ['reset','plan','gift','expiry']
 function confirmedEvents(events, asOf) {
  const confirmed = events.filter(e => e.confirmed === true && !e.estimate && !e.personal &&
-   visibleTypes.includes(e.kind) && e.refs?.length && (e.kind === 'expiry' || e.day+'T'+(e.time||'00:00') <= asOf))
+   ['reset','gift','expiry'].includes(e.kind) && e.refs?.length && (e.kind === 'expiry' || e.day+'T'+(e.time||'00:00') <= asOf))
  const grants = new Map(confirmed.filter(e=>e.kind==='gift').map(e=>[e.id,e]))
  return confirmed.filter(e=>e.kind!=='expiry'||grants.get(e.related)?.key===e.key)
 }
@@ -20,4 +20,20 @@ function archivedResets(entries,live,asOf){
   archive.push({id:'codex-dec-'+day.slice(-2),day,key:'codex',kind:'reset',archiveSource:source})
  }
  return archive
+}
+
+// An announcement is never evidence of completion, even when its time has passed.
+function planRows(plans,live,asOf){
+ const today=asOf.slice(0,10),seen=new Set(),rows=[]
+ for(const p of plans){
+  if(!p||p.announced!==true||p.confirmed||p.personal||p.estimate||p.cancelled||!p.refs?.length)continue
+  const days=[p.day,...(p.endDay?[p.endDay]:[])]
+  if(days.some(d=>seen.has(p.key+'|'+d)||live.some(e=>e.key===p.key&&e.kind==='reset'&&e.day===d)))continue
+  for(const day of days){
+   seen.add(p.key+'|'+day)
+   if(day<today)continue
+   rows.push({id:p.id,key:p.key,day,kind:'plan',time:p.time,refs:p.refs,startDay:p.day,endDay:p.endDay})
+  }
+ }
+ return rows
 }

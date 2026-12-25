@@ -104,6 +104,8 @@ html{scrollbar-gutter:stable}
 .event-line{display:grid;grid-template-columns:20px auto 1fr;gap:0 6px;align-items:center;font-family:'PingFang SC','Microsoft YaHei',system-ui,sans-serif;font-weight:500;letter-spacing:.015em}
 .event-line .sign{width:16px;height:16px;justify-self:center;color:var(--ink);stroke-width:1.75}
 .event-line .long{white-space:nowrap}
+.event-line.scheduled{color:var(--ink);font-weight:500}
+.event-line.scheduled .sign{stroke-width:1.6}
 .event-time{font-family:ui-monospace,'SFMono-Regular',Menlo,Consolas,monospace;color:var(--dim);font-size:.8125rem;font-weight:400;letter-spacing:-.04em;white-space:nowrap;justify-self:end}
 @media(min-width:761px) and (max-width:1280px){
  .event-line{grid-template-columns:16px auto 1fr;column-gap:4px;letter-spacing:0}
@@ -218,6 +220,8 @@ dialog .story>p{font-size:1rem}
  .event .mark{height:20px;width:20px}
  .event .brandname span,.event-line .long,.event-line .sign{display:none}
  .short{display:block}
+ .event-line.scheduled .short{display:inline-flex;gap:2px;align-items:center}
+ .event-line.scheduled .short::before{content:'';width:6px;height:6px;border:1px solid currentColor;border-radius:50%}
  .event-line{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500;letter-spacing:0}
  .event-time{display:none}
  .event .until-time{display:block}
