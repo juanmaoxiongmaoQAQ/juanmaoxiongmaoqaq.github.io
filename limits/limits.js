@@ -7,8 +7,6 @@ const paths={
  gift:'M4 5h16a1 1 0 0 1 1 1v3a3 3 0 0 0 0 6v3a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-3a3 3 0 0 0 0-6V6a1 1 0 0 1 1-1Zm10 0v2m0 4v2m0 4v2M7 12h4M9 10v4',
  expiry:'M5 3h14M5 21h14M7 3v2.8c0 3.1 2.7 4.6 5 6.2 2.3-1.6 5-3.1 5-6.2V3M7 21v-2.8c0-3.1 2.7-4.6 5-6.2 2.3 1.6 5 3.1 5 6.2V21M9 7h6m-4 10h2',
  reset:'M3.7 10A8.5 8.5 0 1 1 5 17M3.5 4.5V10H9m-.8 2.6 2.6 2.7 5-5.4',
- change:'M3 7h4m4 0h10m-18 10h10m4 0h4M11 7a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 17a2 2 0 1 1-4 0 2 2 0 1 1 4 0',
- half:'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18Zm0 0v18m-3-1V4M6 6v12',
 
  search:'M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0 M15.2 15.2 21 21',
  right:'m9 5 7 7-7 7',left:'m15 5-7 7 7 7',down:'m6 9 6 6 6-6',plus:'M12 5v14M5 12h14',
@@ -297,12 +295,11 @@ function filters(){
 }
 // Keep long source notes separate from the day view, including for new records.
 const shortLabels={
- 'claude-holiday':'获赠 1 次重置机会',
- 'claude-half':'新用量减半',
+ 'claude-holiday':'获赠重置卡',
  'ag-gemini-dec':'Gemini 额度已重置',
  'ag-oct':'Argon 和 Gemini 额度已重置',
  'codex-business':'部分 Business 用户获赠重置卡',
- 'fable-reset':'Fable 重置卡',
+ 'fable-reset':'获赠 Fable 重置卡',
  'fable-max-due':'Fable 重置卡到期',
  'fable-pro-due':'Fable 重置卡到期',
  'opus-reset':'获赠重置卡',
@@ -313,9 +310,9 @@ const shortLabels={
 }
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
 function shortLabel(e){
- if(e.archiveSource)return '重置存档 · 按发帖日收录'
+ if(e.archiveSource)return '已重置 · 按发帖日收录'
  if(e.personal)return '我的重置卡到期'
- return shortLabels[e.id]||({reset:'额度已重置',gift:'获赠重置卡',change:'额度调整',expiry:'重置卡到期'})[e.kind]
+ return shortLabels[e.id]||({reset:'额度已重置',gift:'获赠重置卡',expiry:'重置卡到期'})[e.kind]
 }
 function endLabel(e,end){
  const year=end.day.slice(0,4)!==e.day.slice(0,4)?end.day.slice(0,4)+' 年 ':''
@@ -375,7 +372,7 @@ function dayEntry(group,all){
    line.append(el('span','end-date',text))
    lineGroup.append(line)
   }
-  if(item.archiveSource)row.append(el('div','moment-end','来源 · Retro AI Tracker'))
+  if(item.archiveSource)row.append(el('div','moment-end','来源 · Retro AI Tracker（仅有第三方记录）'))
   if(item.personal)row.append(privateDetail(item))
  }
  return row
@@ -384,7 +381,7 @@ function showDay(day){
  const all=rows(),list=all.filter(e=>match(e)&&e.day===day)
  openModal(md(day)+' · '+weekName(day),'day-sheet')
  if(!list.length){
-  content.append(el('p','helper',kind||tool?'当天没有符合筛选条件的记录。':'当天暂无已确认的记录。'))
+  content.append(el('p','helper',kind||tool?'当天没有符合筛选条件的记录。':'当天暂无记录。'))
   actions.append(btn('记下到期日',()=>cardForm({day,key:tool||'codex'}),'plain'))
   return
  }
@@ -401,10 +398,7 @@ function moveMonth(n){
  if(goodMonth(v))change({cursor:v})
 }
 function state(e,short=false){
- if(e.archiveSource)return short?'存档':'重置存档'
- if(e.personal)return short?'到期':'我的卡到期'
- if(e.id==='claude-half')return short?'减半':'用量减半'
- return (short?{reset:'重置',gift:'赠卡',expiry:'到期',change:'调整'}:{reset:'已重置',gift:'获赠重置卡',expiry:'重置卡到期',change:'额度调整'})[e.kind]
+ return short?{reset:'重置',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
 }
 function marker(group){
  const lead=group[0],mark=el('span','event '+tones[lead.key])
@@ -420,9 +414,9 @@ function marker(group){
  mark.append(name)
  for(const e of group){
   const line=el('span','event-line')
-  const glyph=icon(e.id==='claude-half'?'half':e.kind)
+  const glyph=icon(e.kind)
   glyph.classList.add('sign')
-  const compact=e.kind==='expiry'?'卡片到期':e.kind==='gift'?'获赠新卡':state(e)
+  const compact=state(e)
   line.append(glyph,el('span','long',state(e)),el('span','compact',compact),el('span','short',state(e,true)))
   if(e.time&&(!sameTime||e===anchor)){
    const t=el('time','event-time'+(e.kind==='expiry'?' until-time':''),e.time)

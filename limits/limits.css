@@ -114,10 +114,10 @@ html{scrollbar-gutter:stable}
  .controls{gap:14px}
  .toolbar{gap:16px}
  .event-line .long{display:none}
- .event-line .compact{display:block;white-space:nowrap}
+ .event-line .compact{display:block;white-space:nowrap;font-size:.8125rem}
  .event .pin{display:block;width:12px;height:12px;color:var(--ink)}
 }
-@media(min-width:761px) and (max-width:990px){
+@media(min-width:761px) and (max-width:1120px){
  .event-line{grid-template-columns:16px auto}
  .event-line .event-time{grid-column:2;justify-self:start}
  .event .brandname{flex-wrap:wrap}

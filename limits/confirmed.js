@@ -1,4 +1,4 @@
-const visibleTypes = ['reset','gift','change','expiry']
+const visibleTypes = ['reset','gift','expiry']
 function confirmedEvents(events, asOf) {
  const confirmed = events.filter(e => e.confirmed === true && !e.estimate && !e.personal &&
    visibleTypes.includes(e.kind) && e.refs?.length && (e.kind === 'expiry' || e.day+'T'+(e.time||'00:00') <= asOf))
