@@ -317,7 +317,7 @@ const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'
 function shortLabel(e){
  if(e.kind==='reset'&&e.phased)return '额度已分批重置'
  if(e.kind==='plan')return e.endDay?'预计重置 · '+md(e.startDay)+' 至 '+md(e.endDay)+' 之间一次':'预计重置'
- if(e.archiveSource)return '重置报道 · 按发帖日收录'
+ if(e.archiveSource)return '日期为发帖日，实际重置情况未确认'
  if(e.personal)return '我的重置卡到期'
  return shortLabels[e.id]||({reset:'额度已重置',gift:'获赠重置卡',expiry:'重置卡到期'})[e.kind]
 }
@@ -380,7 +380,7 @@ function dayEntry(group,all){
    lineGroup.append(line)
   }
   if(item.viaReports)row.append(el('div','moment-end','据公开报道 · 适用套餐未公布'))
-  if(item.archiveSource)row.append(el('div','moment-end','来源 · Retro AI Tracker（仅有第三方记录）'))
+  if(item.archiveSource)row.append(el('div','moment-end','第三方来源 · Retro AI Tracker'))
   if(item.personal)row.append(privateDetail(item))
  }
  return row
@@ -406,7 +406,7 @@ function moveMonth(n){
  if(goodMonth(v))change({cursor:v})
 }
 function state(e,short=false){
- if(e.archiveSource)return short?'报道':'重置报道'
+ if(e.archiveSource)return short?'未确认':'重置未确认'
  return short?{reset:'重置',plan:'预计',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
 }
 function marker(group){
@@ -425,7 +425,7 @@ function marker(group){
   const line=el('span','event-line'+(e.kind==='plan'?' scheduled':''))
   if(e.kind==='plan'&&e.endDay)line.title=shortLabel(e)
   const glyph=icon(e.archiveSource?'external':e.kind)
-  if(e.archiveSource){line.classList.add('reported');line.title='第三方记录，按发帖日收录'}
+  if(e.archiveSource){line.classList.add('reported');line.title='日期为发帖日，实际重置情况未确认'}
   glyph.classList.add('sign')
   const compact=state(e)
   line.append(glyph,el('span','long',state(e)),el('span','compact',compact),el('span','short',state(e,true)))

@@ -233,6 +233,7 @@ dialog .story>p{font-size:1rem}
  .day-sheet .dialog-head:before{content:"";position:absolute;width:36px;height:4px;top:9px;left:calc(50% - 18px);border-radius:2px;background:var(--line)}
 }
 @media(max-width:360px){
+ .event-line.reported .short{font-size:.75rem;white-space:nowrap}
  .event .until-time{font-size:.75rem;letter-spacing:-.065em}
  .stepper button{min-width:32px}
  .toolbar #when svg{display:none}
