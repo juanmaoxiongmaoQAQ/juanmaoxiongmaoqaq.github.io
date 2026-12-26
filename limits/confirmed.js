@@ -27,12 +27,13 @@ function planRows(plans,live,asOf){
  const today=asOf.slice(0,10),seen=new Set(),rows=[]
  for(const p of plans){
   if(!p||p.announced!==true||p.confirmed||p.personal||p.estimate||p.cancelled||!p.refs?.length)continue
+  if(p.by&&asOf>=p.day+'T'+p.by)continue
   const days=[p.day,...(p.endDay?[p.endDay]:[])]
   if(days.some(d=>seen.has(p.key+'|'+d)||live.some(e=>e.key===p.key&&e.kind==='reset'&&e.day===d)))continue
   for(const day of days){
    seen.add(p.key+'|'+day)
    if(day<today)continue
-   rows.push({id:p.id,key:p.key,day,kind:'plan',time:p.time,refs:p.refs,startDay:p.day,endDay:p.endDay})
+   rows.push({id:p.id,key:p.key,day,kind:'plan',time:p.time,by:p.by,viaReports:p.viaReports,refs:p.refs,startDay:p.day,endDay:p.endDay})
   }
  }
  return rows

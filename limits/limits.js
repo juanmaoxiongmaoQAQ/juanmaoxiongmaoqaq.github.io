@@ -265,7 +265,7 @@ function rows(){
  const instant=now(),live=confirmedEvents(events,instant)
  const history=typeof resetHistory!=='undefined'&&typeof archivedResets==='function'?archivedResets(resetHistory,live,instant):[]
  const plans=typeof scheduledResets!=='undefined'&&typeof planRows==='function'?planRows(scheduledResets,live,instant):[]
- return live.concat(plans,history,locals).sort((a,b)=>(a.day+(a.time||'23:59')).localeCompare(b.day+(b.time||'23:59')))
+ return live.concat(plans,history,locals).sort((a,b)=>(a.day+(a.time||a.by||'23:59')).localeCompare(b.day+(b.time||b.by||'23:59')))
 }
 function match(e){return (!tool||e.key===tool)&&(!kind||(!e.archiveSource&&e.kind===kind))}
 function change(opts){
@@ -315,6 +315,7 @@ const shortLabels={
 }
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
 function shortLabel(e){
+ if(e.kind==='reset'&&e.phased)return '额度已分批重置'
  if(e.kind==='plan')return e.endDay?'预计重置 · '+md(e.startDay)+' 至 '+md(e.endDay)+' 之间一次':'预计重置'
  if(e.archiveSource)return '重置报道 · 按发帖日收录'
  if(e.personal)return '我的重置卡到期'
@@ -357,9 +358,9 @@ function dayEntry(group,all){
   copy.append(ref)
  }
  row.append(copy)
- if(e.time){
-  const t=el('time','moment-time',e.time)
-  t.dateTime=e.day+'T'+e.time+':00+08:00'
+ if(e.time||e.by){
+  const t=el('time','moment-time',e.by?e.by+' 前':e.time)
+  t.dateTime=e.day+'T'+(e.by||e.time)+':00+08:00'
   row.append(t)
  }
  for(const item of group){
@@ -378,6 +379,7 @@ function dayEntry(group,all){
    line.append(el('span','end-date',text))
    lineGroup.append(line)
   }
+  if(item.viaReports)row.append(el('div','moment-end','据公开报道 · 适用套餐未公布'))
   if(item.archiveSource)row.append(el('div','moment-end','来源 · Retro AI Tracker（仅有第三方记录）'))
   if(item.personal)row.append(privateDetail(item))
  }
@@ -427,9 +429,9 @@ function marker(group){
   glyph.classList.add('sign')
   const compact=state(e)
   line.append(glyph,el('span','long',state(e)),el('span','compact',compact),el('span','short',state(e,true)))
-  if(e.time&&(!sameTime||e===anchor)){
-   const t=el('time','event-time'+(e.kind==='expiry'?' until-time':''),e.time)
-   t.dateTime=e.day+'T'+e.time+':00+08:00'
+  if((e.time||e.by)&&(!sameTime||e===anchor)){
+   const t=el('time','event-time'+(e.kind==='expiry'?' until-time':''),e.by?e.by+' 前':e.time)
+   t.dateTime=e.day+'T'+(e.by||e.time)+':00+08:00'
    line.append(t)
   }
   line.dataset.id=e.id
@@ -461,7 +463,7 @@ function drawMonth(all){
   b.disabled=!validDate(day)
   b.setAttribute('aria-haspopup','dialog')
   if(day===current)b.setAttribute('aria-current','date')
-  const desc=found.map(e=>products[e.key].name+' '+(e.time||'')+' '+shortLabel(e)).join('，')
+  const desc=found.map(e=>products[e.key].name+' '+(e.by?e.by+' 前':e.time||'')+' '+shortLabel(e)).join('，')
   b.setAttribute('aria-label',md(day)+' '+weekName(day)+'，'+(desc||'无记录'))
   const num=el('span','date-number',Number(day.slice(-2)))
   b.append(num)
@@ -525,11 +527,16 @@ window.onhashchange=()=>{if(location.hash)enter()}
 let lastMinute=now()
 function updateClock(){
  const minute=now()
- if(minute===lastMinute||modal.open)return
+ if(minute===lastMinute)return
+ if(modal.open){
+  if(modal.classList.contains('day-sheet')&&scheduledResets.some(p=>p.by&&p.day+'T'+p.by>lastMinute&&p.day+'T'+p.by<=minute))modal.close()
+  else return
+ }
  const before=lastMinute;lastMinute=minute
  const rollover=before.slice(0,10)!==today()
  if(rollover&&!period&&cursor===month(before.slice(0,10)))cursor=month(today())
- if(rollover||events.some(e=>e.confirmed===true&&e.day+'T'+(e.time||'00:00')>before&&e.day+'T'+(e.time||'00:00')<=minute))render()
+ const pastBound=scheduledResets.some(p=>p.by&&p.day+'T'+p.by>before&&p.day+'T'+p.by<=minute)
+ if(rollover||pastBound||events.some(e=>e.confirmed===true&&e.day+'T'+(e.time||'00:00')>before&&e.day+'T'+(e.time||'00:00')<=minute))render()
 }
 modal.addEventListener('close',updateClock)
 window.addEventListener('pageshow',updateClock)
