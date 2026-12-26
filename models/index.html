@@ -3,62 +3,63 @@
  <meta property="og:title" content="模型库 · 卷毛熊猫"><meta property="og:description" content="国内外 AI 模型动态、技术解读与使用指南。"><meta property="og:url" content="https://juanmaoxiongmaoqaq.me/models/">
  <link rel="alternate" type="application/rss+xml" href="/rss.xml"><link rel="icon" href="/panda.svg"><link rel="stylesheet" href="/fonts.css"><link rel="stylesheet" href="/news.css">
 
- <script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script><script defer src="/blog.js"></script><link rel="stylesheet" href="/journal-nav.css"></head>
- <body><header class="masthead"><div class="sitebar">
+ <script>try{document.documentElement.classList.toggle('dark',localStorage.theme==='dark')}catch{}</script><script defer src="/blog.js"></script><link rel="stylesheet" href="/journal-nav.css"><link rel="stylesheet" href="/reader.css"><script defer src="/reader.js"></script></head>
+ <body><a class="jump-main" href="#main">跳到正文</a><header class="masthead"><div class="sitebar">
  <a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><circle cx="28" cy="8" r="6.5"/><ellipse cx="18" cy="19" rx="16" ry="15"/><path fill="var(--bg)" d="M18 6C3 6 -4 31 18 31S33 6 18 6"/><ellipse cx="11" cy="19" rx="3.8" ry="5.5" transform="rotate(35 11 19)"/><ellipse cx="25" cy="19" rx="3.8" ry="5.5" transform="rotate(-35 25 19)"/><path d="M15 24q3-2 6 0-3 6-6 0"/></svg>
 卷毛熊猫</a>
  <nav aria-label="主导航" class="main-nav"><a data-tab="home" href="/">首页</a><a data-tab="morning" href="/morning/">早报</a><a data-tab="weekly" href="/weekly/">周刊</a><a data-tab="analysis" href="/analysis/">解读</a><a data-tab="models" href="/models/" aria-current="page">模型库</a><a data-tab="limits" href="/limits/">重置日历</a></nav>
  <div class="quick-actions">
- <a href="/search/" aria-label="搜索文章" title="搜索文章"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5 5"/></svg></a>
+ <a href="/search/" aria-label="站内搜索" title="站内搜索"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10" cy="10" r="7.4"/><path d="m16 16 5 5"/></svg></a>
  <a href="/saved/" aria-label="我的收藏" title="我的收藏"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4q0-2 2-2h10q2 0 2 2v17l-7-5-7 5z"/></svg></a>
  <button id="theme" aria-label="切换深浅色" title="切换深浅色"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A9 9 0 0 1 10 3a9 9 0 1 0 10 11Z"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M17.6 6.4 19 5"/></svg></button>
  </div></div></header>
- <main class="wrap"><div class="directory">
-   <div class="directory-top"><h1>模型库</h1><div class="regional" role="navigation" aria-label="按地区浏览"><a href="/models/" class="on" aria-current="page">全部</a><a href="/models/china/">国内</a><a href="/models/global/">海外</a></div></div>
-   <div class="directory-row column-titles" aria-hidden="true"><span>模型</span><span>厂商</span><span>最新报道</span><span>发布日期</span></div>
+ <main class="wrap" tabindex="-1" id="main"><div class="directory models-index">
+   <div class="directory-top"><h1>模型库</h1><div class="lib-links"><a href="/usage/">额度自查</a><a href="/tools/">API 费用估算</a></div></div>
+   <div class="lib-bar"><div class="section-tabs" role="navigation" aria-label="资料分类"><a href="/models/" aria-current="page">模型</a><a href="/models/coding/">编程工具</a></div><div class="regional" role="navigation" aria-label="按地区浏览"><a href="/models/" class="on" aria-current="page">全部</a><a href="/models/china/">国内</a><a href="/models/global/">海外</a></div></div>
+   <div class="directory-row column-titles" aria-hidden="true"><span>模型</span><span>厂商</span><span>最新报道</span><span>发布日期</span><span></span></div>
    <ul aria-label="模型和最新报道"><li class="directory-row">
   <a class="family-link" href="/models/gpt/"><img class="model-mark" width="32" height="32" alt="" src="/marks/gpt.svg"><strong>GPT</strong></a>
   <span class="maker">OpenAI</span>
   <a class="latest-link" href="/news/eim-gpu-music/">OpenAI 智能体把 GPU 数据复制过程谱成音乐</a>
-  <time datetime="2026-12-23">2026.12.23</time></li><li class="directory-row">
+  <time datetime="2026-12-23">2026.12.23</time><button type="button" class="watch" data-watch="model:gpt" data-label="GPT" aria-pressed="false" aria-label="关注 GPT">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/gemini/"><img class="model-mark" width="32" height="32" alt="" src="/marks/gemini.svg"><strong>Gemini</strong></a>
   <span class="maker">Google</span>
   <a class="latest-link" href="/news/helium-fairwind-api/">Gemini Helium 安全版向 Fairwind 账号开放 API</a>
-  <time datetime="2026-12-23">2026.12.23</time></li><li class="directory-row">
+  <time datetime="2026-12-23">2026.12.23</time><button type="button" class="watch" data-watch="model:gemini" data-label="Gemini" aria-pressed="false" aria-label="关注 Gemini">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/grok/"><img class="model-mark" width="32" height="32" alt="" src="/marks/grok.svg"><strong>Grok</strong></a>
   <span class="maker">xAI</span>
   <a class="latest-link" href="/news/grok-ramp-limits/">Grok API 报错 429，先看有没有 slow_down</a>
-  <time datetime="2026-12-14">2026.12.14</time></li><li class="directory-row">
+  <time datetime="2026-12-14">2026.12.14</time><button type="button" class="watch" data-watch="model:grok" data-label="Grok" aria-pressed="false" aria-label="关注 Grok">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/claude/"><img class="model-mark" width="32" height="32" alt="" src="/marks/claude.svg"><strong>Claude</strong></a>
   <span class="maker">Anthropic</span>
-  <a class="latest-link" href="/news/claude-axion/">设计暗物质探测器，Claude 自行加了几十吨钢</a>
-  <time datetime="2026-12-22">2026.12.22</time></li><li class="directory-row">
+  <a class="latest-link" href="/news/claude-axion/">Claude 辅助审查轴子探测器模拟代码</a>
+  <time datetime="2026-12-22">2026.12.22</time><button type="button" class="watch" data-watch="model:claude" data-label="Claude" aria-pressed="false" aria-label="关注 Claude">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/deepseek/"><img class="model-mark" width="32" height="32" alt="" src="/marks/deepseek.svg"><strong>DeepSeek</strong></a>
   <span class="maker">深度求索</span>
   <a class="latest-link" href="/news/deepseek-image-region-search/">DeepSeek Search API 支持按图片局部搜图</a>
-  <time datetime="2026-12-25">2026.12.25</time></li><li class="directory-row">
+  <time datetime="2026-12-25">2026.12.25</time><button type="button" class="watch" data-watch="model:deepseek" data-label="DeepSeek" aria-pressed="false" aria-label="关注 DeepSeek">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/qwen/"><img class="model-mark" width="32" height="32" alt="" src="/marks/qwen.svg"><strong>千问</strong></a>
   <span class="maker">阿里云</span>
   <a class="latest-link" href="/news/qwen-quota-december/">百炼调整千问新人免费额度，涉及 13 个模型标识</a>
-  <time datetime="2026-12-23">2026.12.23</time></li><li class="directory-row">
+  <time datetime="2026-12-23">2026.12.23</time><button type="button" class="watch" data-watch="model:qwen" data-label="千问" aria-pressed="false" aria-label="关注 千问">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/doubao/"><img class="model-mark" width="32" height="32" alt="" src="/marks/doubao.svg"><strong>豆包 / Seed</strong></a>
   <span class="maker">字节跳动</span>
   <a class="latest-link" href="/news/doubao-agent-plan/">火山方舟 Agent Plan 个人版接入豆包 Seed 2.2 Turbo</a>
-  <time datetime="2026-12-23">2026.12.23</time></li><li class="directory-row">
+  <time datetime="2026-12-23">2026.12.23</time><button type="button" class="watch" data-watch="model:doubao" data-label="豆包 / Seed" aria-pressed="false" aria-label="关注 豆包 / Seed">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/kimi/"><img class="model-mark" width="32" height="32" alt="" src="/marks/kimi.svg"><strong>Kimi</strong></a>
   <span class="maker">月之暗面</span>
   <a class="latest-link" href="/news/kimi-cli-prompt-input/">Kimi Code CLI 支持从文件读取提示词</a>
-  <time datetime="2026-12-23">2026.12.23</time></li><li class="directory-row">
+  <time datetime="2026-12-23">2026.12.23</time><button type="button" class="watch" data-watch="model:kimi" data-label="Kimi" aria-pressed="false" aria-label="关注 Kimi">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/glm/"><img class="model-mark" width="32" height="32" alt="" src="/marks/glm.svg"><strong>GLM</strong></a>
   <span class="maker">智谱</span>
   <a class="latest-link" href="/news/glm-visual-tools/">智谱 GLM-5.4 API 上线，新增视觉理解</a>
-  <time datetime="2026-12-02">2026.12.02</time></li><li class="directory-row">
+  <time datetime="2026-12-02">2026.12.02</time><button type="button" class="watch" data-watch="model:glm" data-label="GLM" aria-pressed="false" aria-label="关注 GLM">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/minimax/"><img class="model-mark" width="32" height="32" alt="" src="/marks/minimax.svg"><strong>MiniMax</strong></a>
   <span class="maker">MiniMax</span>
   <a class="latest-link" href="/news/minimax-chip-design/">MiniMax M4 参与设计的加速器通过两种 FPGA 验证</a>
-  <time datetime="2026-12-22">2026.12.22</time></li><li class="directory-row">
+  <time datetime="2026-12-22">2026.12.22</time><button type="button" class="watch" data-watch="model:minimax" data-label="MiniMax" aria-pressed="false" aria-label="关注 MiniMax">关注</button></li><li class="directory-row">
   <a class="family-link" href="/models/hunyuan/"><img class="model-mark" width="32" height="32" alt="" src="/marks/hunyuan.svg"><strong>混元</strong></a>
   <span class="maker">腾讯</span>
   <a class="latest-link" href="/news/hunyuan-flash-upgrade/">腾讯云 TokenHub 将 Hy4 flash 升级至 Hy4.1 flash</a>
-  <time datetime="2026-12-24">2026.12.24</time></li></ul>
-  </div></main><footer class="wrap"><span>© 2026 卷毛熊猫</span><a href="/topics/">专题</a><a href="/archive/">文章归档</a><a href="/tools/">费用估算</a><a href="/about/">关于本站</a><a href="/rss.xml">RSS</a></footer></body></html>
+  <time datetime="2026-12-24">2026.12.24</time><button type="button" class="watch" data-watch="model:hunyuan" data-label="混元" aria-pressed="false" aria-label="关注 混元">关注</button></li></ul>
+  </div></main><footer class="wrap"><span>© 2026 卷毛熊猫</span><a href="/topics/">专题</a><a href="/archive/">文章归档</a><a href="/tools/">费用估算</a><a href="/about/">关于本站</a></footer></body></html>

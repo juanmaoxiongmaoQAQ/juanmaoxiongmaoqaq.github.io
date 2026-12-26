@@ -40,11 +40,13 @@ let cursor=month(today()),linkedDay=''
 const localKey='panda-card-dates-v1'
 const validCard=c=>c&&keys.includes(c.key)&&validDate(c.day)&&/^([01]\d|2[0-3]):[0-5]\d$/.test(c.time)
 const cardID=c=>c.key+'-'+c.day+'-'+c.time
+function savedCards(){
+ const items=JSON.parse(localStorage.getItem(localKey)??'[]')
+ if(!Array.isArray(items))throw new TypeError('无法读取本机记录')
+ return items.filter(validCard).map(({key,day,time})=>({key,day,time}))
+}
 let mine=[],shared=null,linkedCard=null
-try{
- const items=JSON.parse(localStorage.getItem(localKey))
- if(Array.isArray(items))mine=items.filter(validCard).map(({key,day,time})=>({key,day,time}))
-}catch{}
+try{mine=savedCards()}catch{}
 function readFragment(){
  const f=/^#([a-z]+)=(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(PST|PDT|BJ)?$/.exec(location.hash)
  if(!f)return
@@ -60,10 +62,26 @@ function readFragment(){
  linkedDay=c.day
  history.replaceState(null,'',location.pathname+location.search)
 }
-function saveCards(next){
- try{localStorage.setItem(localKey,JSON.stringify(next));mine=next;return true}
- catch{window.alert('当前浏览器无法保存。可以改用「加入系统日历」。');return false}
+function saveCard(card,remove=false){
+ try{
+  const next=savedCards().filter(x=>cardID(x)!==cardID(card))
+  if(!remove)next.push({key:card.key,day:card.day,time:card.time})
+  localStorage.setItem(localKey,JSON.stringify(next))
+  mine=next
+  return true
+ }catch{window.alert('当前浏览器无法更新本机记录。');return false}
 }
+function refreshCards(){
+ let next
+ try{next=savedCards()}catch{return}
+ if(JSON.stringify(next)===JSON.stringify(mine))return
+ mine=next
+ if(linkedCard&&mine.some(x=>cardID(x)===cardID(linkedCard)))linkedCard=null
+ render()
+ if(modal.open&&modal.classList.contains('day-sheet'))showDay(modal.dataset.day)
+}
+window.addEventListener('storage',e=>{if(e.key===localKey||e.key===null)refreshCards()})
+window.addEventListener('pageshow',refreshCards)
 const goodMonth=v=>!!v&&validDate(v+'-01')
 const mm=d=>Number(d.slice(5,7))+'月'
 const weekName=d=>'周'+'日一二三四五六'[new Date(d).getUTCDay()]
@@ -113,7 +131,7 @@ function ruleRow(k,force=false){
  return d
 }
 function toolsDialog(edit=false){
- openModal(edit?'自选工具':'查找编程工具','tools')
+ openModal(edit?'置顶工具':'查找编程工具','tools')
  let next=[...pins]
  const finder=el('label','finder'),input=el('input')
  input.type='search';input.placeholder='搜索工具、公司或曾用名';input.setAttribute('aria-label',input.placeholder);input.autocomplete='off'
@@ -121,11 +139,18 @@ function toolsDialog(edit=false){
  const helper=el('p','helper')
  const box=el('div','options')
  content.append(finder,helper,box)
- const save=btn('保存',()=>{pins=[...next];try{localStorage.setItem('panda-favorites-v2',JSON.stringify(pins))}catch{}modal.close();render()},'primary')
- if(!edit)actions.append(btn('自选常用工具',()=>toolsDialog(true),'plain'),btn('查看刷新规则',rulesDialog,'plain'))
- const apply=k=>{modal.close();change({tool:k})}
+ const save=btn('保存',()=>{
+  try{localStorage.setItem('panda-favorites-v2',JSON.stringify(next))}
+  catch{helper.textContent='无法保存，请检查浏览器的本地存储权限。';return}
+  pins=[...next];modal.close();render()
+ },'primary')
+ if(!edit)actions.append(btn('置顶工具',()=>toolsDialog(true),'plain'),btn('查看刷新规则',rulesDialog,'plain'))
+ const apply=k=>{
+  const next=kind==='plan'&&activePlan(k)
+  change(next?{tool:k,cursor:month(next.day)}:{tool:k})
+ }
  const sync=()=>{
-  helper.textContent=edit?'最多选 3 款，取消勾选即可替换。已选 '+next.length+' 款':'常用工具排在最前面。'
+  helper.textContent=edit?'最多选 3 款，取消勾选即可替换。已选 '+next.length+' 款':'置顶只改变这里的顺序。'
   save.disabled=!next.length
   for(const b of box.children){
    const k=b.dataset.k
@@ -158,10 +183,20 @@ function toolsDialog(edit=false){
  list()
  if(!edit&&window.innerWidth>700)input.focus()
 }
+function alarmLead(seconds){
+ if(seconds<=0)return null
+ if(seconds>3600)return '-PT1H'
+ if(seconds>600)return '-PT10M'
+ if(seconds>60)return '-PT1M'
+ return 'PT0M'
+}
 function calendarFile(e){
  const time=instant(e)
+ const lead=alarmLead((time-Date.now())/1000)
+ if(!lead){window.alert('到期时间已过，无法添加提醒。');return}
+
  const format=t=>new Date(t).toISOString().slice(0,19).replace(/[-:]/g,'')+'Z'
- const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Panda//Deadline//ZH','BEGIN:VEVENT','UID:'+cardID(e)+'@panda.local','DTSTAMP:'+format(Date.now()),'DTSTART:'+format(time),'DTEND:'+format(time+60000),'SUMMARY:'+products[e.key].name+' 重置卡到期','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:重置卡即将到期','TRIGGER:-PT1H','END:VALARM','END:VEVENT','END:VCALENDAR','']
+ const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Panda//Deadline//ZH','BEGIN:VEVENT','UID:'+cardID(e)+'@panda.local','DTSTAMP:'+format(Date.now()),'DTSTART:'+format(time),'DTEND:'+format(time+60000),'SUMMARY:'+products[e.key].name+' 重置卡到期','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:重置卡即将到期','TRIGGER:'+lead,'END:VALARM','END:VEVENT','END:VCALENDAR','']
  const link=el('a');link.href=URL.createObjectURL(new Blob([lines.join('\r\n')],{type:'text/calendar;charset=utf-8'}))
  link.download=e.key+'-'+e.day+'.ics';document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),5000)
 }
@@ -170,8 +205,14 @@ function cardForm(initial){
  const f=el('form'),choice=el('select'),date=el('input')
  for(const k of keys)choice.add(new Option(products[k].name,k))
  choice.value=initial?.key||tool||'codex'
- date.type='datetime-local';date.min='2020-01-01T00:00';date.max='2099-12-31T23:59';date.required=true
- date.value=(initial?.day||(validDate(period)?period:today()))+'T'+(initial?.time||'12:00')
+ date.type='datetime-local';date.max='2099-12-31T23:59';date.required=true
+ const updateMin=()=>{date.min=new Date(Date.now()+8*3600000+60000).toISOString().slice(0,16)}
+ updateMin()
+ // Blank from the toolbar. Only prefill dates explicitly picked by the reader.
+ if(initial?.day&&initial.day>today())date.value=initial.day+'T'+(initial.time||'12:00')
+ else if(initial?.time&&initial.day===today()&&initial.time>now().slice(11))date.value=initial.day+'T'+initial.time
+ date.oninput=()=>date.setCustomValidity('')
+
  const get=()=>{
   const [day,time]=date.value.split('T')
   const c={key:choice.value,day,time}
@@ -180,12 +221,14 @@ function cardForm(initial){
  for(const [title,n] of [['编程工具',choice],['到期时间（北京时间）',date]]){
   const l=el('label','',title);l.append(n);f.append(l)
  }
- content.append(f,el('p','helper','仅保存在本机浏览器。'))
+ content.append(f,el('p','helper','保存到本机不会发送提醒。如需提醒，请导入系统日历。'))
  function act(save){
+  updateMin()
+  date.setCustomValidity(date.value&&date.value<date.min?'请选择未来的北京时间。':'')
   if(!f.reportValidity())return
   const c=get();if(!c)return
   if(!save)return calendarFile(c)
-  if(!saveCards([...mine.filter(x=>cardID(x)!==cardID(c)),c]))return
+  if(!saveCard(c))return
 
   if(linkedCard&&cardID(linkedCard)===cardID(c))linkedCard=null
   const target=c.day
@@ -195,15 +238,16 @@ function cardForm(initial){
  actions.append(btn('加入系统日历',()=>act(false),'plain'),btn('保存到本机',()=>act(true),'primary'))
 }
 function privateDetail(e){
- const refs=el('div','refs')
- if(e.temporary)refs.append(btn('保存到本机',()=>{
-  const {key,day,time}=e
-  if(!saveCards([...mine.filter(x=>cardID(x)!==cardID(e)),{key,day,time}]))return
+ const refs=el('div','refs'),future=instant(e)>Date.now()
+ if(e.temporary&&future)refs.append(btn('保存到本机',()=>{
+  if(instant(e)<=Date.now()){showDay(e.day);return}
+  if(!saveCard(e))return
   linkedCard=null;render();showDay(e.day)
  },'plain'))
- refs.append(btn('加入系统日历',()=>calendarFile(e),'plain'),btn(e.temporary?'隐藏此条':'移除记录',()=>{
+ if(future)refs.append(btn('加入系统日历',()=>calendarFile(e),'plain'))
+ refs.append(btn(e.temporary?'隐藏此条':'移除记录',()=>{
   if(e.temporary)linkedCard=null
-  else if(!saveCards(mine.filter(x=>cardID(x)!==cardID(e))))return
+  else if(!saveCard(e,true))return
   modal.close();render()
  },'plain'))
  return refs
@@ -291,7 +335,7 @@ function filters(){
  openModal('事件类型','bykind')
  for(const k of ['',...visibleTypes]){
   const b=btn(k?types[k]:'全部类型',()=>{
-   const next=k==='plan'&&rows().find(e=>e.kind==='plan'&&(!tool||tool===e.key))
+   const next=k==='plan'&&activePlan(tool)
    change(next?{kind:k,cursor:month(next.day)}:{kind:k})
   },'filterline')
   if(k===kind)b.append(icon('tick'))
@@ -314,8 +358,9 @@ const shortLabels={
  'windsurf-april':'受影响用户额度已重置'
 }
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
+const isPhasedReset=e=>e.kind==='reset'&&e.phased===true
 function shortLabel(e){
- if(e.kind==='reset'&&e.phased)return '额度已分批重置'
+ if(isPhasedReset(e))return '额度已分批重置'
  if(e.kind==='plan')return e.endDay?'预计重置 · '+md(e.startDay)+' 至 '+md(e.endDay)+' 之间一次':'预计重置'
  if(e.archiveSource)return '日期为发帖日，实际重置情况未确认'
  if(e.personal)return '我的重置卡到期'
@@ -343,20 +388,23 @@ function timing(e,all){
 function dayEntry(group,all){
  const e=group[0],row=el('div','moment '+tones[e.key]),copy=el('div','moment-copy')
  const name=brand(e.key)
- if(e.personal)copy.append(name)
- else{
-  const ref=e.archiveSource?el('a'):source(e.id==='codex-business'?'codex':e.refs[0])
+ const head=el('div','moment-head')
+ head.append(name)
+ if(!e.personal){
+  const key=e.refs?.[0]
+  const ref=e.archiveSource?el('a'):source(key)
   if(e.archiveSource){
    ref.href=e.archiveSource
    ref.target='_blank'
    ref.rel='noreferrer'
    ref.title='Retro AI Tracker'
-  }else ref.title=links[e.id==='codex-business'?'codex':e.refs[0]][0]
+  }else ref.title=links[key][0]
   ref.className='origin'
-  ref.replaceChildren(name,icon('external'))
+  ref.replaceChildren('来源',icon('external'))
   ref.setAttribute('aria-label',products[e.key].name+'，查看来源'+(e.archiveSource?' Retro AI Tracker':''))
-  copy.append(ref)
+  head.append(ref)
  }
+ copy.append(head)
  row.append(copy)
  if(e.time||e.by){
   const t=el('time','moment-time',e.by?e.by+' 前':e.time)
@@ -365,7 +413,7 @@ function dayEntry(group,all){
  }
  for(const item of group){
   const label=el('div','moment-label',shortLabel(item))
-  if(!item.personal&&item.kind==='expiry'&&item.time&&item.day+'T'+item.time>=now()){
+  if(!item.personal&&item.kind==='expiry'&&item.time&&item.day+'T'+item.time>now()){
    const add=btn('',()=>calendarFile(item),'save-time')
    add.title='加入系统日历';add.setAttribute('aria-label',add.title)
    add.append(icon('calendar'));label.append(add)
@@ -379,18 +427,27 @@ function dayEntry(group,all){
    line.append(el('span','end-date',text))
    lineGroup.append(line)
   }
-  if(item.viaReports)row.append(el('div','moment-end','据公开报道 · 适用套餐未公布'))
+  if(item.viaReports)row.append(el('div','moment-end',item.kind==='plan'?'据公开报道':'据公开报道 · 适用套餐未公布'))
   if(item.archiveSource)row.append(el('div','moment-end','第三方来源 · Retro AI Tracker'))
-  if(item.personal)row.append(privateDetail(item))
+  if(item.personal){
+   if(!item.temporary&&instant(item)>Date.now())row.append(el('div','moment-end','已存到本机。需要提醒可加入系统日历。'))
+   row.append(privateDetail(item))
+  }
  }
  return row
 }
 function showDay(day){
  const all=rows(),list=all.filter(e=>match(e)&&e.day===day)
- openModal(md(day)+' · '+weekName(day),'day-sheet')
+ openModal((day.slice(0,4)!==today().slice(0,4)?day.slice(0,4)+' 年 ':'')+md(day)+' · '+weekName(day),'day-sheet')
+ modal.dataset.day=day
  if(!list.length){
-  content.append(el('p','helper',kind||tool?'当天没有符合筛选条件的记录。':'当天暂无记录。'))
-  actions.append(btn('记下到期日',()=>cardForm({day,key:tool||'codex'}),'plain'))
+  if(kind==='plan'){
+   content.append(el('p','helper','当天没有有效的重置安排。日历核对至 '+stamp(snapshot)+'。'))
+   actions.append(btn('查看当月全部记录',()=>change({kind:'',tool:'',cursor:month(day)}),'plain'))
+  }else{
+   content.append(el('p','helper',kind||tool?'当天没有符合筛选条件的记录。':'当天暂无记录。'))
+   if(day>=today())actions.append(btn('记下到期日',()=>cardForm({day,key:tool||'codex'}),'plain'))
+  }
   return
  }
  const groups=[]
@@ -407,6 +464,7 @@ function moveMonth(n){
 }
 function state(e,short=false){
  if(e.archiveSource)return short?'未确认':'重置未确认'
+ if(isPhasedReset(e))return short?'分批':'已分批重置'
  return short?{reset:'重置',plan:'预计',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
 }
 function marker(group){
@@ -481,7 +539,7 @@ function drawMonth(all){
 function render(){
  const all=rows().filter(match)
  const empty=kind==='plan'&&!all.some(e=>month(e.day)===cursor)
- $('#edition').textContent=empty?'本月暂无明确的重置安排 · 北京时间':'北京时间 · 更新至 '+stamp(snapshot)
+ $('#edition').textContent=(empty?'本月暂无重置安排 · ':'')+'北京时间 · 核对至 '+stamp(snapshot)
  $('#when').replaceChildren(el('span','year',cursor.slice(0,4)+'年'),el('span','month',mm(cursor)),icon('down'))
  $('#prev').disabled=!goodMonth(adjacent(cursor,-1))
  $('#next').disabled=!goodMonth(adjacent(cursor,1))
@@ -494,17 +552,21 @@ function render(){
  $('#result').textContent=namedMonth(cursor)+'，共 '+new Set(all.filter(e=>month(e.day)===cursor).map(e=>e.id)).size+' 条记录'
  drawMonth(all)
 }
-$('#add').append(icon('plus'))
+$('#add').append(icon('plus'),'记到期日')
 $('#prev').append(icon('left'));$('#next').append(icon('right'))
 for(const w of '一二三四五六日')$('#weekday').append(el('span','',w))
 $('#search').onclick=()=>toolsDialog(false)
 $('#rules').onclick=rulesDialog
 $('#when').onclick=chooseMonth
 $('#kind').onclick=filters
-$('#add').onclick=()=>cardForm({day:month(today())===cursor?today():cursor+'-01'})
+$('#add').onclick=()=>cardForm()
 $('#prev').onclick=()=>moveMonth(-1)
 $('#next').onclick=()=>moveMonth(1)
 $('#today').onclick=()=>change({cursor:month(today())})
+function activePlan(product,day=''){
+ return rows().find(e=>e.kind==='plan'&&(!product||product===e.key)&&
+  (!day||e.day===day||e.startDay===day))
+}
 function enter(){
  if(modal.open)modal.close()
  readFragment()
@@ -512,9 +574,22 @@ function enter(){
  tool=keys.includes(q.get('product'))?q.get('product'):''
  kind=visibleTypes.includes(q.get('type'))?q.get('type'):q.get('reset')==='1'?'reset':''
  period=validDate(q.get('day'))?q.get('day'):''
- const day=linkedDay||period||(validDate(q.get('week'))?q.get('week'):'')
- cursor=day?month(day):goodMonth(q.get('m'))?q.get('m'):month(today())
  if(linkedDay){kind='';tool=''}
+ const next=kind==='plan'&&activePlan(tool,period)
+ if(kind==='plan'&&period){
+  // Continue still-active date ranges. Only verified resets may replace plans.
+  if(next&&next.day!==period){
+   period=next.day
+   q.set('day',period)
+   history.replaceState(null,'',location.pathname+'?'+q)
+  }else if(!next&&tool&&rows().some(e=>e.day===period&&e.key===tool&&e.kind==='reset'&&e.confirmed===true)){
+   kind='reset'
+   q.set('type',kind)
+   history.replaceState(null,'',location.pathname+'?'+q)
+  }
+ }
+ const day=linkedDay||period||(validDate(q.get('week'))?q.get('week'):'')
+ cursor=day?month(day):goodMonth(q.get('m'))?q.get('m'):month(next?.day||today())
  render()
  if(shared){
   const c=shared;shared=null;cardForm(c)
@@ -528,16 +603,25 @@ let lastMinute=now()
 function updateClock(){
  const minute=now()
  if(minute===lastMinute)return
- if(modal.open){
-  if(modal.classList.contains('day-sheet')&&scheduledResets.some(p=>p.by&&p.day+'T'+p.by>lastMinute&&p.day+'T'+p.by<=minute))modal.close()
-  else return
- }
- const before=lastMinute;lastMinute=minute
+ const before=lastMinute
+ lastMinute=minute
  const rollover=before.slice(0,10)!==today()
+ const crossed=v=>v>before&&v<=minute
+ const pastBound=scheduledResets.some(p=>p.by&&crossed(p.day+'T'+p.by))
+ const changed=events.some(e=>e.confirmed===true&&crossed(e.day+'T'+(e.time||'00:00')))
+ const personal=[...mine,linkedCard].some(e=>e&&crossed(e.day+'T'+e.time))
+ if(!(rollover||pastBound||changed||personal))return
  if(rollover&&!period&&cursor===month(before.slice(0,10)))cursor=month(today())
- const pastBound=scheduledResets.some(p=>p.by&&p.day+'T'+p.by>before&&p.day+'T'+p.by<=minute)
- if(rollover||pastBound||events.some(e=>e.confirmed===true&&e.day+'T'+(e.time||'00:00')>before&&e.day+'T'+(e.time||'00:00')<=minute))render()
+ const openDay=modal.open&&modal.classList.contains('day-sheet')&&modal.dataset.day
+ if(rollover&&kind==='plan'&&period&&activePlan(tool,period)?.day>period&&(!modal.open||openDay===period)){
+  enter()
+  if(!openDay)modal.close()
+  return
+ }
+ render()
+ if(openDay)showDay(openDay)
 }
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)updateClock()})
 modal.addEventListener('close',updateClock)
 window.addEventListener('pageshow',updateClock)
 setInterval(updateClock,15000)

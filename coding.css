@@ -1,0 +1,49 @@
+/* Share the model directory grid, type and marks. */
+.coding .directory-top {border:0;padding-bottom:0}
+.coding .column-titles {margin-top:17px}
+.coding-links {display:flex;align-items:center;flex-wrap:wrap;gap:2px 24px;font-size:.93rem}
+.coding-links a,.coding-reset {display:inline-flex;align-items:center;min-height:42px;gap:4px}
+.coding-links a span,.coding-reset span {color:var(--dim)}
+.coding-links a:hover,.coding-reset:hover,.coding-usage .family-link:hover {text-decoration:underline;text-underline-offset:5px}
+.coding .family-link small,.coding-usage .family-link small {display:block;font-size:.81rem;letter-spacing:0;color:var(--dim);font-weight:400;margin-top:2px}
+html.dark .model-mark[src$="/githubcopilot.svg"] {filter:invert(1)}
+.coding-title {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:20px 0 6px}
+.coding-title .model-heading {margin:0}
+.coding-title h1 {font-size:clamp(1.7rem,3.2vw,2.35rem)}
+.coding-info,.coding-reset {font-size:.93rem;color:var(--dim);font-variant-numeric:tabular-nums}
+.coding-detail p,.coding-usage p {color:var(--fg);line-height:1.8}
+.coding-detail h2 {font-size:clamp(1.22rem,2.4vw,1.5rem);margin:32px 0 10px}
+.coding-detail code,.coding-usage code {font: .9em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;background:var(--soft);padding:2px 4px;border-radius:4px;user-select:all}
+.coding-detail .coding-links,.coding-usage li .coding-links {margin-top:6px;color:var(--dim)}
+.coding-detail .coding-links a:hover,.coding-usage li .coding-links a:hover,.coding-reset:hover {color:var(--fg)}
+.coding-check {border-block:1px solid var(--line);margin-top:24px;padding-bottom:22px}
+.coding-reset {flex-wrap:wrap;column-gap:6px}
+.coding-usage ul {list-style:none;margin:0 0 20px;padding:0;border-top:1px solid var(--line)}
+.coding-usage li {display:grid;align-items:start;grid-template-columns:clamp(190px,26%,228px) minmax(0,1fr);column-gap:18px;border-bottom:1px solid var(--line);padding:25px 0 15px}
+.coding-usage .family-link {min-height:32px}
+.coding-usage li:target {scroll-margin-top:36px}
+@media(min-width:741px){
+ .coding .directory-row {grid-template-columns:minmax(199px,21%) minmax(98px,13%) minmax(0,1fr) 6.25rem}
+}
+@media(max-width:740px){
+ .coding .directory-top,.coding-usage .channel-top {flex-wrap:wrap;gap:0 12px}
+ .coding .directory-top {margin-bottom:12px}
+ .coding-usage .channel-top {margin-bottom:10px}
+ .coding-links {font-size:.89rem;column-gap:16px}
+ .coding .family-link small {display:inline;margin-left:7px}
+ .coding-usage li {grid-template-columns:1fr;gap:10px;padding:22px 0 10px}
+ .coding-usage li .coding-links {margin-top:2px}
+ .coding-usage li .coding-links,.coding-detail .coding-links {column-gap:14px;font-size:.88rem}
+ .coding-usage .family-link small {display:inline;margin-left:8px}
+ .coding .directory-row time {align-self:start;margin-top:5px}
+ .coding-title .model-mark {width:33px;height:33px}
+ .coding-title .model-heading {gap:10px}
+ .coding-title h1 {font-size:1.55rem}
+ .coding-detail h2 {margin-top:24px}
+ .coding-check {margin-top:16px;padding-bottom:16px}
+}
+@media(max-width:420px){
+ .coding .family-link small {display:block;margin-left:0}
+ .coding .directory-top .coding-links,.coding-usage .channel-top .coding-links {font-size:.85rem;column-gap:12px}
+ .coding .directory-row time {font-size:.8rem}
+}

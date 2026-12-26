@@ -63,8 +63,8 @@ main.wrap{padding:clamp(22px,3.5vh,44px) 0 12px;min-height:0}
 html{scrollbar-gutter:stable}
 .controls button,.stepper button{font-size:.938rem;font-weight:500}
 .controls button.active{font-weight:650}
-#add{min-width:38px;position:relative}
-#add svg{width:23px;height:23px;color:var(--fg);stroke-width:1.7}
+#add{min-width:38px;position:relative;gap:3px}
+#add svg{width:18px;height:18px;color:var(--fg);stroke-width:1.7}
 .stepper{gap:4px;margin-right:-8px}
 .stepper:before{content:"";width:1px;height:18px;background:var(--grid);margin:0 10px 0 -8px}
 .stepper button{min-width:36px}
@@ -128,7 +128,7 @@ html{scrollbar-gutter:stable}
  .toolbar{gap:14px}
 }
 .overflow{color:var(--dim);font-size:.875rem;text-align:center}
-.caption{padding:10px 0 6px;justify-content:space-between;color:var(--dim);font-size:.875rem}
+.caption{flex-wrap:wrap;gap:0 10px;padding:10px 0 6px;justify-content:space-between;color:var(--dim);font-size:.875rem}
 #rules:hover,.plain:hover{color:var(--fg)}
 @media(hover:hover){
  #monthgrid .cal-day:hover{background:var(--soft)}
@@ -161,9 +161,10 @@ dialog .story>p{font-size:1rem}
 .moment-copy:has(+time){grid-column:1}
 .moment .brandname,.moment .origin{color:var(--ink);font-weight:600;gap:7px}
 .moment .mark{width:20px;height:20px;flex:none}
-.moment .origin{display:inline-flex;align-items:center;border:0;text-decoration:none}
+.moment-head{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px}
+.moment .origin{font-size:.875rem;color:var(--dim);gap:1px;min-height:28px;font-weight:400;display:inline-flex;align-items:center;border:0;text-decoration:none}
 .moment .origin svg{width:14px;height:14px;color:var(--dim)}
-.moment .origin:hover .brandname{text-decoration:underline;text-underline-offset:3px}
+.moment .origin:hover{text-decoration:underline;text-underline-offset:3px}
 .moment-time{grid-column:2;grid-row:1;font-size:1.75rem;font-weight:600;line-height:1.25;letter-spacing:-.035em}
 .moment-label{display:flex;align-items:center;column-gap:7px;font-size:.938rem}
 .moment .save-time{position:relative;min-height:0;width:22px;height:22px;color:var(--dim)}
@@ -200,7 +201,9 @@ dialog .story>p{font-size:1rem}
  .controls{grid-column:1/-1;grid-row:2}
  .controls button{font-size:.875rem;gap:4px;min-height:40px}
  .controls{gap:clamp(9px,3vw,16px)}
- #add{margin-left:auto;margin-right:-8px}
+ #add{margin-left:auto;gap:2px}
+ #kind,#add{flex:none}
+ #add svg{height:16px;width:16px}
  #search{min-width:0}
  #search>span{overflow:hidden;text-overflow:ellipsis}
  .stepper{grid-row:1;grid-column:2;gap:0}
@@ -219,12 +222,10 @@ dialog .story>p{font-size:1rem}
  .event .brandname{justify-content:center}
  .event .mark{height:20px;width:20px}
  .event .brandname span,.event-line .long,.event-line .sign{display:none}
- .short{display:block}
- .event-line.scheduled .short{display:inline-flex;gap:2px;align-items:center}
- .event-line.scheduled .short::before{content:'';width:6px;height:6px;border:1px solid currentColor;border-radius:50%}
+ .short{display:block;white-space:nowrap}
  .event-line{display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:500;letter-spacing:0}
- .event-time{display:none}
- .event .until-time{display:block}
+ .event .event-time{display:block;font:500 .875rem/1.2 system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.035em;white-space:nowrap}
+ .event-line.scheduled .event-time{letter-spacing:-.05em;word-spacing:-.13em}
  .event .pin{display:block;color:var(--ink);width:12px;height:12px;stroke-width:1.95}
  .event .brandname:has(.pin){gap:1px}
  dialog{padding-inline:18px}
@@ -232,9 +233,15 @@ dialog .story>p{font-size:1rem}
  .day-sheet .dialog-head{padding-top:20px}
  .day-sheet .dialog-head:before{content:"";position:absolute;width:36px;height:4px;top:9px;left:calc(50% - 18px);border-radius:2px;background:var(--line)}
 }
+@media(max-width:428px){
+ .event-line.scheduled .event-time{transform:scaleX(.88)}
+}
+@media(max-width:374px){
+ .event-line.scheduled .event-time{font-size:12px;line-height:1.4;letter-spacing:-.04em;word-spacing:-.18em;transform:scaleX(.94)}
+ #monthgrid .cal-day:has(.scheduled){padding-inline:0}
+}
 @media(max-width:360px){
  .event-line.reported .short{font-size:.75rem;white-space:nowrap}
- .event .until-time{font-size:.75rem;letter-spacing:-.065em}
  .stepper button{min-width:32px}
  .toolbar #when svg{display:none}
  .controls{gap:6px}
