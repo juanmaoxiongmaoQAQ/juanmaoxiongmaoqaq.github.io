@@ -427,7 +427,7 @@ function dayEntry(group,all){
    line.append(el('span','end-date',text))
    lineGroup.append(line)
   }
-  if(item.viaReports)row.append(el('div','moment-end',item.kind==='plan'?'据公开报道':'据公开报道 · 适用套餐未公布'))
+  if(item.viaReports)row.append(el('div','moment-end',item.id==='codex-dec-27-second'?'据公开报道 · Plus 用户':item.kind==='plan'?'据公开报道':'据公开报道 · 适用套餐未公布'))
   if(item.archiveSource)row.append(el('div','moment-end','第三方来源 · Retro AI Tracker'))
   if(item.personal){
    if(!item.temporary&&instant(item)>Date.now())row.append(el('div','moment-end','已存到本机。需要提醒可加入系统日历。'))
