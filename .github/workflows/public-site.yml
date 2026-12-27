@@ -1,0 +1,176 @@
+name: Public site verification
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  actions: read
+concurrency:
+  group: verify-public-main
+  cancel-in-progress: true
+jobs:
+  public:
+    if: github.ref == 'refs/heads/main' && github.event.repository.visibility == 'public' && github.event.repository.fork == false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 19
+    steps:
+      - name: Wait for Pages on this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -eu
+          for attempt in {1..40}; do
+            result="$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?event=dynamic&head_sha=$GITHUB_SHA&per_page=30" \
+              --jq '[.workflow_runs[] | select(.path=="dynamic/pages/pages-build-deployment" and .head_branch=="main")][0].conclusion // "waiting"' || echo waiting)"
+            case "$result" in
+              success) echo "Pages deployed $GITHUB_SHA"; exit 0 ;;
+              waiting) sleep 15 ;;
+              *) echo 'Pages did not succeed'; exit 1 ;;
+            esac
+          done
+          echo 'Pages deployment not confirmed'; exit 1
+      - name: Check public HTTPS responses against the deployed files
+        shell: bash
+        run: |
+          set -eu
+          export GIT_TERMINAL_PROMPT=0
+          git clone --quiet --depth 2 --no-tags --branch main "https://github.com/$GITHUB_REPOSITORY.git" public
+          test "$(git -C public rev-parse HEAD)" = "$GITHUB_SHA"
+          python3 -I - <<'PY'
+          import concurrent.futures as cf
+          import hashlib, os, pathlib, re, subprocess, sys, time
+          import urllib.error, urllib.request
+          import xml.etree.ElementTree as ET
+
+          origin = 'https://juanmaoxiongmaoqaq.me'
+          root = pathlib.Path('public')
+          class Direct(urllib.request.HTTPRedirectHandler):
+              def redirect_request(self, *args):
+                  return None
+
+          def manifest():
+              paths = ['/', '/morning/', '/limits/', '/limits/?type=plan', '/rss.xml',
+                       '/limits/events.js', '/limits/confirmed.js', '/limits/clock.js',
+                       '/limits/limits.js', '/limits/limits.css', '/blog.js', '/reader.js']
+              if (root/'CNAME').read_text().strip() != origin[8:]:
+                  sys.exit('Domain mismatch')
+              rss = ET.parse(root/'rss.xml').findall('channel/item/link')
+              if not rss:
+                  sys.exit('Empty RSS')
+              # Include the latest article and every article changed in this push.
+              changes = subprocess.check_output(['git','-C',str(root),'diff','--name-only',
+                  '--no-renames','HEAD^','HEAD','--','news','visuals'],text=True).splitlines()
+              stories = set()
+              for n, item in enumerate(rss):
+                  m = re.fullmatch(re.escape(origin) + r'/news/([a-z0-9-]+)/', item.text or '')
+                  if not m:
+                      sys.exit('Unexpected RSS link')
+                  slug = m[1]
+                  stories.add(slug)
+                  page, img = 'news/'+slug+'/', 'visuals/'+slug+'.webp'
+                  if not n or page+'index.html' in changes or img in changes:
+                      paths.extend(['/'+page,'/'+img])
+              if any((m := re.fullmatch(r'(?:news|visuals)/([a-z0-9-]+)(?:/index\.html|\.webp)', f)) and m[1] not in stories and (root/f).is_file() for f in changes):
+                  sys.exit('Changed article missing from feed')
+              out = {}
+              for path in paths:
+                  rel = path.split('?')[0][1:]
+                  file = root/(rel+'index.html' if path.split('?')[0].endswith('/') else rel)
+                  if not file.resolve().is_relative_to(root.resolve()) or not 0 < file.stat().st_size <= 5000000:
+                      sys.exit('Unexpected file')
+                  out[path] = hashlib.sha256(file.read_bytes()).digest()
+              return out
+
+          def verify(path):
+              request = urllib.request.Request(origin+path, headers={'User-Agent':'PagesReleaseCheck/1.0',
+                  'Accept-Encoding':'identity','Cache-Control':'no-cache'})
+              try:
+                  with urllib.request.build_opener(Direct).open(request, timeout=12) as r:
+                      if r.status != 200 or r.url != request.full_url:
+                          return 'unexpected response'
+                      if hashlib.sha256(r.read(5000001)).digest() != expected[path]:
+                          return 'content mismatch'
+              except urllib.error.HTTPError as e:
+                  return 'HTTP '+str(e.code)
+              except Exception as e:
+                  return type(e).__name__
+              return 'ok'
+
+          expected = manifest()
+          deadline = time.monotonic()+300
+          with cf.ThreadPoolExecutor(max_workers=4) as pool:
+              while True:
+                  failures = [(p, s) for p,s in zip(expected,pool.map(verify,expected)) if s!='ok']
+                  if not failures:
+                      print('HTTPS release matched',os.environ['GITHUB_SHA'],len(expected),'resources')
+                      break
+                  print('Unmatched:',*failures[:5],flush=True)
+                  if time.monotonic()>=deadline:
+                      sys.exit('Public release not verified')
+                  time.sleep(25)
+          PY
+      - name: Render the public calendar on mobile and desktop
+        shell: bash
+        run: |
+          node <<'JS'
+          const {spawn} = require('node:child_process')
+          const {mkdtempSync, rmSync} = require('node:fs')
+          const profile = mkdtempSync('/tmp/public-layout-')
+          const browser = spawn('google-chrome', ['--headless','--disable-background-networking',
+            '--no-first-run','--remote-debugging-pipe','--user-data-dir='+profile, 'about:blank'],
+            {stdio:['ignore','ignore','ignore','pipe','pipe']})
+          let sequence = 0, buffer = ''
+          const waiting = new Map()
+          const stop = msg => {console.error(msg);process.exitCode=1;browser.kill()}
+          const limit = setTimeout(()=>stop('Browser timed out'),65000)
+          browser.on('error',()=>stop('Browser failed to launch'))
+          browser.on('close',()=>{clearTimeout(limit);rmSync(profile,{recursive:true,force:true})})
+          browser.stdio[4].setEncoding('utf8').on('data',data=>{
+            const parts=(buffer+data).split('\0')
+            buffer=parts.pop()
+            for(const part of parts){
+              const msg=JSON.parse(part), done=waiting.get(msg.id)
+              if(done){waiting.delete(msg.id);done(msg)}
+            }
+          })
+          function send(method,params={},sessionId){
+            return new Promise((resolve,reject)=>{
+              const id=++sequence
+              waiting.set(id,m=>m.error?reject():resolve(m.result))
+              browser.stdio[3].write(JSON.stringify({id,method,params,sessionId})+'\0')
+            })
+          }
+          async function verify(){
+            for(const width of [390,1440]){
+              const {targetId}=await send('Target.createTarget',{url:'about:blank'})
+              const {sessionId}=await send('Target.attachToTarget',{targetId,flatten:true})
+              const call=(method,params)=>send(method,params,sessionId)
+              await call('Emulation.setDeviceMetricsOverride',{width,height:900,mobile:width<600,deviceScaleFactor:1})
+              const url='https://juanmaoxiongmaoqaq.me/limits/'
+              const {errorText}=await call('Page.navigate',{url})
+              if(errorText) throw Error()
+              let ok=false
+              for(let i=0;i<40 && !ok;i++){
+                await new Promise(r=>setTimeout(r,400))
+                try{
+                  const {result}=await call('Runtime.evaluate',{returnByValue:true,expression:
+                    `document.readyState==='complete' && location.href===${JSON.stringify(url)}
+                    && innerWidth===${width} && document.documentElement.scrollWidth<=innerWidth+1
+                    && [28,35,42].includes(document.querySelectorAll('#monthgrid button[data-day]').length)
+                    && document.querySelector('#monthgrid [aria-current="date"]')?.offsetWidth>0`})
+                  ok=result.value===true
+                }catch{}
+              }
+              if(!ok)throw Error()
+              console.log('Calendar rendered at '+width+'px')
+              await send('Target.closeTarget',{targetId})
+            }
+            process.exitCode=0
+            await send('Browser.close')
+          }
+          process.exitCode=1
+          verify().catch(()=>stop('Calendar did not render correctly'))
+          JS
+          test "$(git -C public ls-remote origin refs/heads/main | cut -f1)" = "$GITHUB_SHA"
+          echo "Public site verified $GITHUB_SHA"
