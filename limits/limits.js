@@ -358,9 +358,7 @@ const shortLabels={
  'windsurf-april':'受影响用户额度已重置'
 }
 const deadlinePlans={'fable-pro-due':'Pro、Team 标准席位','fable-max-due':'Max、Ultra 等高级席位'}
-const isPhasedReset=e=>e.kind==='reset'&&e.phased===true
 function shortLabel(e){
- if(isPhasedReset(e))return '额度已分批重置'
  if(e.kind==='plan')return e.endDay?'预计重置 · '+md(e.startDay)+' 至 '+md(e.endDay)+' 之间一次':'预计重置'
  if(e.archiveSource)return '日期为发帖日，实际重置情况未确认'
  if(e.personal)return '我的重置卡到期'
@@ -427,7 +425,8 @@ function dayEntry(group,all){
    line.append(el('span','end-date',text))
    lineGroup.append(line)
   }
-  if(item.viaReports)row.append(el('div','moment-end',item.id==='codex-dec-27-second'?'据公开报道 · Plus 用户':item.kind==='plan'?'据公开报道':'据公开报道 · 适用套餐未公布'))
+  if(item.kind==='plan'&&(item.time||item.by))row.append(el('div','moment-end','各账号的刷新时间可能略有不同。'))
+  if(item.viaReports)row.append(el('div','moment-end','据公开报道'))
   if(item.archiveSource)row.append(el('div','moment-end','第三方来源 · Retro AI Tracker'))
   if(item.personal){
    if(!item.temporary&&instant(item)>Date.now())row.append(el('div','moment-end','已存到本机。需要提醒可加入系统日历。'))
@@ -464,7 +463,6 @@ function moveMonth(n){
 }
 function state(e,short=false){
  if(e.archiveSource)return short?'未确认':'重置未确认'
- if(isPhasedReset(e))return short?'分批':'已分批重置'
  return short?{reset:'重置',plan:'预计',gift:'赠卡',expiry:'到期'}[e.kind]:types[e.kind]
 }
 function marker(group){
