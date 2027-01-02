@@ -116,14 +116,21 @@ function ruleRow(k,force=false){
  extra.append(el('p','',p.rule))
  for(const ref of p.refs)refs.append(source(ref))
  extra.append(refs)
- if(k==='codex'){
+ if(['codex','ag','claude'].includes(k)){
   const credit=el('p','reset-source')
   const link=(text,url)=>{
    const a=el('a','',text)
    a.href=url;a.rel='noreferrer';a.target='_blank'
    return a
   }
-  credit.append('重置线索来自 ',link('Retro AI Tracker','https://retroaitracker.com/codex-resets'),'（',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),'），经筛选并换算为北京时间。')
+  const sources={
+   ag:[['ResetGemini.com','https://resetgemini.com/resets/'],['ResetWhen','https://resetwhen.com/history']],
+   claude:[['Retro AI Tracker','https://retroaitracker.com/claude-resets'],['Claude Reset','https://claude-reset.org/']],
+   codex:[['Retro AI Tracker','https://retroaitracker.com/codex-resets'],['Claude Reset','https://claude-reset.org/'],['LimitDigest','https://limitdigest.com/resets/codex/log/']]
+  }
+  credit.append('重置线索来自 ')
+  sources[k].forEach(([name,url],i)=>{if(i)credit.append('、');credit.append(link(name,url))})
+  credit.append('。',k==='ag'?'ResetGemini.com':'Retro AI Tracker',' 数据依 ',link('CC BY 4.0','https://creativecommons.org/licenses/by/4.0/'),' 许可筛选、去重并换算为北京时间。')
   extra.append(credit)
  }
  d.append(s,extra)
@@ -344,6 +351,27 @@ function filters(){
 }
 // Keep long source notes separate from the day view, including for new records.
 const shortLabels={
+   "ag-reset-2027-01-02": "Gemini 额度已重置",
+  "ag-reset-2026-12-29": "Gemini 额度已重置",
+  "ag-holiday-dec": "Gemini 额度已重置",
+  "ag-dec-01": "Gemini 模型额度已重置",
+  "ag-reset-2026-11-26": "Gemini 额度已重置",
+  "ag-reset-2026-11-24": "Gemini 额度已重置",
+  "ag-reset-2026-11-21": "Gemini 额度已重置",
+  "ag-reset-2026-11-18": "全部模型额度已重置",
+  "ag-reset-2026-11-14": "Gemini 额度已重置",
+  "ag-reset-2026-11-07": "Gemini 和 Argon 额度已重置",
+  "ag-reset-2026-09-04": "Gemini 额度已重置",
+  "ag-reset-2026-07-22": "Gemini 周额度已重置",
+  "ag-reset-2026-06-20": "Gemini 周额度已重置",
+  "ag-reset-2026-06-03": "Gemini 额度已重置",
+  "ag-reset-2026-05-22": "Gemini 周额度已重置",
+  "ag-reset-2026-05-21": "Gemini 周额度已重置",
+  "claude-reset-2026-09-05": "Max 周额度已重置",
+  "claude-reset-2026-06-19": "受影响用户额度已重置",
+  "claude-reset-2026-06-02": "Pro 和 Max 额度已重置",
+  "ag-reset-2026-05-25": "Gemini 额度已重置",
+  "ag-reset-2026-06-12": "Gemini 周额度已重置",
  'claude-holiday':'获赠重置卡',
  'ag-gemini-dec':'Gemini 额度已重置',
  'ag-oct':'Argon 和 Gemini 额度已重置',
